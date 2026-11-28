@@ -1,0 +1,43 @@
+# Production-style run: HTTPS in front, API not exposed directly, data on a named volume.
+#   VERITRACE_HOST=veritrace.example.com docker compose up -d --build
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Optional model for the case agent. Leave unset to run on the rule planner. Free tiers work (see RUNBOOK).
+      - VERITRACE_AI=${VERITRACE_AI:-}
+      - VERITRACE_LLM_PROVIDER=${VERITRACE_LLM_PROVIDER:-}
+      - VERITRACE_LLM_API_KEY=${VERITRACE_LLM_API_KEY:-}
+      - VERITRACE_LLM_MODEL=${VERITRACE_LLM_MODEL:-}
+      - VERITRACE_LLM_DAILY_BUDGET=${VERITRACE_LLM_DAILY_BUDGET:-}
+      - VERITRACE_AGENT_REPLAY=${VERITRACE_AGENT_REPLAY:-}
+      - VERITRACE_WEBHOOK_URL=${VERITRACE_WEBHOOK_URL:-}
+    volumes:
+      - veritrace-data:/data
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - VERITRACE_HOST=${VERITRACE_HOST:-localhost}
+    volumes:
+      - caddy-data:/data
+volumes:
+  veritrace-data:
+  caddy-data:

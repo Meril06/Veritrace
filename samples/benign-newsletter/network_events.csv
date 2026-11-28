@@ -1,0 +1,3 @@
+timestamp,src_ip,dst_ip,dst_port,protocol,dns_query,outcome,device,user
+2026-11-22T08:31:00Z,10.0.0.7,198.18.0.30,443,tcp,newsletter-example.com,allowed,device-002,user-002
+2026-11-22T08:40:00Z,10.0.0.7,198.18.0.31,443,tcp,,allowed,device-002,user-002
