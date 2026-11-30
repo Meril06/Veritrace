@@ -1,0 +1,194 @@
+# VERITRACE UI System
+
+Flat, calm, document-like. It should look like a well-made case file, not an AI product.
+
+## 1. Palette (only these, plus one ink colour for text)
+
+| Token | Hex | Use |
+|---|---|---|
+| `--vt-blue` | #2A6F97 | Primary: buttons, links, active nav, headings accents |
+| `--vt-sky` | #89C2D9 | Secondary fills, hover backgrounds, chart series 2 |
+| `--vt-mist` | #D0E2E8 | Panels, table headers, borders, selected rows |
+| `--vt-clay` | #C17C5A | Attention: warnings, contradictions, evidence debt |
+| `--vt-paper` | #FAF3E0 | Page background, cards |
+| `--vt-ink` | #14303F | Body text (derived, darker shade of the blue) |
+
+Contrast notes:
+- Body text: ink on paper (about 12:1). Blue on paper is about 5:1, fine for links and buttons.
+- Clay on paper is about 3:1. Use for icons, borders, large labels, or as a fill with ink text. Never for small body text.
+- Sky on paper is low contrast. Use as a fill only, never as text.
+
+## 2. Status mapping (no red/green/amber traffic lights)
+
+Use the palette plus shape and text, not colour alone.
+
+| State | Treatment |
+|---|---|
+| Observed | Solid blue left border, label "Observed" |
+| Inferred | Dashed blue border, label "Inferred" |
+| Unverified | Mist fill, dashed ink border, label "Unverified" |
+| Contradicted | Clay left border, clay-tinted fill (#C17C5A at flat 12% is not allowed, use a solid light tone `#F1DDD2`), label "Contradicted" |
+| Verified / Failed | Text badge "Verified" (blue fill, paper text) / "Failed" (clay fill, ink text) |
+
+## 3. Hard bans
+
+- No gradients anywhere (backgrounds, buttons, charts, borders).
+- No glow, blur, glassmorphism, neon, or drop-shadow halos.
+- No decorative or AI-style motion: no glow, shimmer, skeleton sweeps, pulsing dots, typing or streaming text effects, particle or "thinking" animations, looping animation of any kind, bounce or spring overshoot, or animated gradients. Loading = plain text "Loading...".
+- No sparkle, robot, brain, or magic-wand icons. No "AI-powered" badges.
+- No purple, violet, or dark-mode cyber/hacker look.
+- No rounded-pill everything. Radius max 4px.
+- No emoji in the UI.
+
+### Motion that is allowed (React + Framer Motion, `src/motion.tsx`)
+
+Motion exists to show what changed, never to decorate. It should feel like ordinary product UI.
+
+| Where | Effect | Timing |
+|---|---|---|
+| Route change | Content fades in and rises 6px | 180 ms |
+| Sidebar | The 3px active bar slides to the new item (shared layout) | 180 ms |
+| Tabs | Underline slides between tabs; panel content fades 4px | 180 / 120 ms |
+| Table rows | A newly added row shows a sky background that fades out once | 1.1 s, once |
+| Expandable rows | Detail row fades in and out | 140 ms |
+| Result badges | Verified / Failed / Done settle in (opacity, 6% scale) | 160 ms |
+| Buttons | Press-down to 97% scale; colour swap on hover | 80 / 100 ms |
+
+Rules:
+- Tweens with ease-out only. Duration 80 ms to 250 ms, except the one-time new-row highlight.
+- Animate only opacity, small translate, small scale, and background colour.
+- Nothing runs on a loop. Nothing moves unless the user did something or the data changed.
+- `MotionConfig reducedMotion="user"` plus a `prefers-reduced-motion` CSS rule turn all of it off.
+
+### Motion added in v3 (all play once, nothing loops)
+
+| Where | Effect | Timing |
+|---|---|---|
+| Page sections and tiles | Rise 10px and fade in, 50 to 70 ms apart (first eight only) | 260 ms |
+| KPI numbers | Count up from 0 to the value, once | 700 ms |
+| Bars, meters, lifecycle columns | Grow from their baseline, one after another | 600 ms |
+| Risk trend line | Draws itself left to right | 800 ms |
+| Cards, tiles | Lift 2px on hover and the edge turns blue | 140 ms |
+| Table rows | Left edge turns clay on hover | 100 ms |
+| Lifecycle rail | Nodes appear one after another | 260 ms |
+
+Same rules as before: ease-out only, opacity and small transforms only, and `prefers-reduced-motion` turns everything off.
+
+## 3b. How the five colours are used (v3)
+
+| Colour | Job |
+|---|---|
+| Blue | Sidebar, hero band, primary buttons, table headers, completed steps |
+| Sky | Hover on the sidebar, secondary tiles and buttons, "Easy" and "New" data, notes |
+| Mist | Panels, case-header band, the health strip, hover on table rows |
+| Clay | Current position (sidebar bar, lifecycle node), attention, "Hard", the user chip |
+| Paper | The page, cards, text on blue |
+
+Each screen opens with a flat blue hero band (or a mist case band for a single incident or service) so the page always starts with the same orientation: what this is, what needs doing, and the main action.
+
+## 4. Naming without "AI" cues
+
+| Avoid | Use |
+|---|---|
+| AI Agent | Analyst module (Email Analyst, Network Analyst, File Analyst) |
+| AI Auditor | Independent Reviewer |
+| AI Claim Validator | Claim Check |
+| AI Insights | Findings |
+| Ask AI | Request review |
+| Generated by AI | Draft finding (needs review) |
+
+If an optional language model is used, show one plain line in the report footer: "Interpretation: language model (optional) / rules only". Nothing more.
+
+## 5. Typography
+
+- Headings: a serif such as Source Serif 4 or Merriweather (free, Google Fonts). Gives a case-file feel.
+- Body and tables: IBM Plex Sans or Source Sans 3.
+- Evidence IDs, hashes, logs: IBM Plex Mono.
+- Sizes: 14px body, 12px table/meta, 20px section title, 28px page title. Sentence case, no all-caps except tiny table labels.
+
+## 6. Layout
+
+- Left sidebar, fixed 220px, mist background, ink text, active item has a 3px blue left bar and paper background.
+- Content area on paper. Cards: paper background, 1px mist border (use `#B7CDD6` if more contrast is needed), no shadow.
+- Tables are the main component: mist header row, 1px row dividers, mono for IDs and hashes, dense 36px rows.
+- Buttons: Primary = blue fill, paper text. Secondary = paper fill, blue 1px border and text. Danger-ish = clay fill, ink text. Square-ish, 4px radius, hover swaps to the sky fill in 100 ms.
+- Focus ring: 2px solid ink outline, offset 2px (accessibility).
+
+## 7. Screen-specific rules
+
+- Command Centre: four plain stat blocks (number + label), then tables for pending approvals and recent activity. No donut charts.
+- Evidence Dependency Graph: React Flow with square-cornered nodes. Evidence = mist, Finding = paper with blue border, Hypothesis = sky, Response = blue with paper text, Contradiction edge = clay dashed, Supporting edge = blue solid. Disable animated edges (`animated: false`).
+- Hypothesis Arena: side-by-side columns, each a card with Supporting / Contradicting / Missing lists.
+- Evidence Debt: plain table sorted by impact; impact shown as text (Critical, High, Medium) plus clay left bar for Critical.
+- Attack Story: vertical timeline with a 2px mist line, square markers, one label per entry (Observed, Inferred, Unverified, Contradicted).
+- Charts (Recharts): flat bars/lines, blue and sky series, clay for the failure series, `isAnimationActive={false}`, no gradients fills.
+- Reports/PDF: paper background, serif headings, same palette.
+
+## 7b. Tokens
+
+```css
+:root {
+  --vt-blue: #2A6F97;
+  --vt-sky: #89C2D9;
+  --vt-mist: #D0E2E8;
+  --vt-clay: #C17C5A;
+  --vt-paper: #FAF3E0;
+  --vt-ink: #14303F;
+  --vt-clay-tint: #F1DDD2;
+  --vt-line: #B7CDD6;
+  --vt-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { background: var(--vt-paper); color: var(--vt-ink); font: 14px/1.5 "IBM Plex Sans", sans-serif; }
+h1, h2, h3 { font-family: "Source Serif 4", serif; font-weight: 600; }
+code, .mono { font-family: "IBM Plex Mono", monospace; }
+.card { background: var(--vt-paper); border: 1px solid var(--vt-line); border-radius: var(--vt-radius); }
+.btn-primary { background: var(--vt-blue); color: var(--vt-paper); border-radius: var(--vt-radius); }
+.btn-primary:hover { background: var(--vt-sky); color: var(--vt-ink); }
+:focus-visible { outline: 2px solid var(--vt-ink); outline-offset: 2px; }
+```
+
+Tailwind (`tailwind.config.js`):
+
+```js
+export default {
+  theme: {
+    borderRadius: { DEFAULT: "4px", none: "0" },
+    boxShadow: { none: "none" },
+    extend: {
+      colors: {
+        blue: "#2A6F97", sky: "#89C2D9", mist: "#D0E2E8",
+        clay: "#C17C5A", paper: "#FAF3E0", ink: "#14303F",
+        "clay-tint": "#F1DDD2", line: "#B7CDD6",
+      },
+      fontFamily: {
+        serif: ['"Source Serif 4"', "serif"],
+        sans: ['"IBM Plex Sans"', "sans-serif"],
+        mono: ['"IBM Plex Mono"', "monospace"],
+      },
+    },
+  },
+};
+```
+
+## 8. Final check before demo
+
+- Search the codebase for `gradient`, `blur`, `sparkle`, `purple`, `shimmer`, `pulse`, `glow`, `typewriter`: should return nothing.
+- Search for `repeat: Infinity`, `repeatType`, `@keyframes`, `animation:`, `stagger`, `spring`: should return nothing outside the reduced-motion rule.
+- Toggle the OS reduced-motion setting: every transition above should stop.
+- Every status has a text label, not just a colour.
+- Print the Command Centre in greyscale; it should still be readable.
+
+## 3c. Signature visuals (v4)
+
+All flat, five colours, each animation plays once, each has a text alternative.
+
+| Visual | Where | What it shows |
+|---|---|---|
+| Gauge | Risk assessment, Command Centre | Half-circle dial, four severity bands, needle sweeps once to the score |
+| Chevron pipeline | Command Centre | Incident counts per lifecycle stage as one connected arrow |
+| Evidence chain | Incident header | The stored evidence records as linked cards with their short hashes and re-hash result |
+| Stamp | Hypotheses, risk severity and confidence | A short verdict set like a rubber stamp (rotated 3 degrees, drops in once) |
+| Task track | Service header | One square per task, coloured by state |
+| Dot-grid paper | Page background | A faint mist dot grid, an SVG image, not a gradient |

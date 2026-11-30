@@ -1,0 +1,1 @@
+User reported an unexpected MFA prompt around 09:23 UTC on 22 Nov. Synthetic case.
