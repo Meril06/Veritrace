@@ -85,3 +85,9 @@ def simulate_day():
 def client_weekly(customer: str, days: int = 7):
     with session() as conn:
         return weekly.build(conn, customer, days)
+
+
+@router.get("/firm/waivers")
+def firm_waivers():
+    with session() as conn:
+        return firmdesk.waivers(conn)

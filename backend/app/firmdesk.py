@@ -105,3 +105,18 @@ def sla_summary(conn) -> dict:
             "median_first_response_s": round(median(first)) if first else None, "median_report_s": round(median(rep)) if rep else None,
             "first_response_met": sum(1 for c in cs if c["timers"]["first_response_met"]),
             "first_response_total": sum(1 for c in cs if c["timers"]["first_response_s"] is not None)}
+
+
+def waivers(conn) -> list[dict]:
+    """Every case where the customer chose to continue without requested evidence, with what the firm disclosed as a result."""
+    out = []
+    for row in manager.list_all(conn):
+        svc = manager.get(conn, row["id"])
+        w = svc["waiver"]
+        if not w:
+            continue
+        out.append({"service_id": svc["id"], "customer": svc["customer"], "service_name": svc["contract"]["service_name"],
+                    "status": svc["status"], "waived_by": w.get("actor", ""), "waived_at": w.get("at", ""), "reason": w.get("reason", ""),
+                    "disclosed": [l["text"] for l in svc["limitations"]]})
+    out.sort(key=lambda r: (r["customer"].lower(), r["waived_at"]))
+    return out

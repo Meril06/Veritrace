@@ -7,6 +7,30 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
+def _load_dotenv() -> None:
+    """Read KEY=value lines from a .env next to backend/ or in the project root. Real environment variables win, blank values
+    are ignored, and nothing is loaded under pytest, so a key in .env can never change a test run."""
+    import sys
+    if "pytest" in sys.modules:
+        return
+    for path in (BACKEND_DIR / ".env", BACKEND_DIR.parent / ".env"):
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key, val = key.strip(), val.strip().strip('"').strip("'")
+            if key.startswith("VERITRACE_") and val and key not in os.environ:
+                os.environ[key] = val
+
+
+_load_dotenv()
+
+
 ORG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,39}$")
 DEFAULT_ORG = "default"
 _ORG: ContextVar[str | None] = ContextVar("veritrace_org", default=None)

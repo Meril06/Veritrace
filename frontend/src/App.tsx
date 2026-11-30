@@ -15,6 +15,7 @@ const Inbox = lazy(() => import("./pages/Inbox"));
 const PublicPage = lazy(() => import("./pages/PublicPage"));
 const Approve = lazy(() => import("./pages/Approve"));
 const Tour = lazy(() => import("./pages/Tour"));
+const Waivers = lazy(() => import("./pages/Waivers"));
 const FirmDay = lazy(() => import("./pages/FirmDay"));
 const Weekly = lazy(() => import("./pages/Weekly"));
 const FirmDesk = lazy(() => import("./pages/FirmDesk"));
@@ -44,6 +45,7 @@ const GROUPS: { label: string; items: { to: string; label: string; icon: string;
     { to: "/", label: "Command Centre", icon: "dashboard", end: true },
     { to: "/desk", label: "Firm desk", icon: "dashboard" },
     { to: "/approve", label: "Approve", icon: "admin" },
+    { to: "/waivers", label: "Waived evidence", icon: "services" },
     { to: "/inbox", label: "Requests", icon: "plus" },
     { to: "/services", label: "Services", icon: "services" },
     { to: "/portal", label: "Client portal", icon: "services" },
@@ -179,6 +181,7 @@ export default function App() {
                 <Route path="/portal/:id" element={<PortalCaseView />} />
                 <Route path="/desk" element={<FirmDesk />} />
                 <Route path="/day" element={<FirmDay />} />
+                <Route path="/waivers" element={<Waivers />} />
                 <Route path="/approve" element={<Approve />} />
                 <Route path="/tour" element={<Tour />} />
                 <Route path="/weekly/:customer" element={<Weekly />} />

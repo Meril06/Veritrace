@@ -845,6 +845,7 @@ export const api = {
   intakeLinks: () => req<IntakeLink[]>(`/admin/intake-links`),
   newIntakeLink: (label: string, kind: string) => req<{ id: number; token: string; label: string; kind: string }>(`/admin/intake-links`, json({ label, kind })),
   offIntakeLink: (id: number) => req<unknown>(`/admin/intake-links/${id}/disable`, { method: "POST" }),
+  waivers: () => req<{ service_id: string; customer: string; service_name: string; status: string; waived_by: string; waived_at: string; reason: string; disclosed: string[] }[]>("/firm/waivers"),
   simulateDay: () => req<DayResult>("/firm/simulate-day", { method: "POST" }),
   weekly: (customer: string, days = 7) => req<WeeklyReport>(`/firm/clients/${encodeURIComponent(customer)}/weekly?days=${days}`),
   portalWeekly: (c?: string, days = 7) => req<WeeklyReport>(`/portal/weekly?days=${days}${c ? `&customer=${encodeURIComponent(c)}` : ""}`),

@@ -62,3 +62,11 @@ def test_client_sees_only_their_own_weekly_report(secure):
     assert acme.get("/api/portal/weekly?customer=Globex Logistics").json()["customer"] == "Acme Clinic"
     assert acme.post("/api/firm/simulate-day", headers=H).status_code == 403
     assert acme.get("/api/firm/clients/Globex Logistics/weekly").status_code == 403
+
+
+def test_waiver_page_lists_every_continue_without_evidence(client):
+    d = client.post("/api/firm/simulate-day", headers=H).json()
+    w = client.get("/api/firm/waivers").json()
+    waived = {r["service_id"] for r in d["rows"] if client.get(f"/api/services/{r['service_id']}").json()["waiver"]}
+    assert {x["service_id"] for x in w} == waived and waived
+    assert all(x["reason"] and x["waived_by"] and x["disclosed"] for x in w)
