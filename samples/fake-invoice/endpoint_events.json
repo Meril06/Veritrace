@@ -1,0 +1,18 @@
+[
+  {
+    "timestamp": "2026-11-22T09:05:00Z",
+    "device_id": "device-001",
+    "user": "user-001",
+    "event": "file_download",
+    "process": "outlook.exe",
+    "parent": "explorer.exe"
+  },
+  {
+    "timestamp": "2026-11-22T09:07:00Z",
+    "device_id": "device-001",
+    "user": "user-001",
+    "event": "process_start",
+    "process": "invoice_viewer.exe",
+    "parent": "outlook.exe"
+  }
+]
