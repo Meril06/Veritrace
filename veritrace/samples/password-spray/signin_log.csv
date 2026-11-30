@@ -1,8 +1,0 @@
-timestamp,user,src_ip,country,device,outcome,mfa,app
-2026-11-22T03:11:00Z,user-101,198.51.100.23,NL,unknown,failure,not_required,vpn
-2026-11-22T03:12:00Z,user-102,198.51.100.23,NL,unknown,failure,not_required,vpn
-2026-11-22T03:13:00Z,user-103,198.51.100.23,NL,unknown,failure,not_required,vpn
-2026-11-22T03:14:00Z,user-104,198.51.100.23,NL,unknown,failure,not_required,vpn
-2026-11-22T03:15:00Z,user-105,198.51.100.23,NL,unknown,failure,not_required,vpn
-2026-11-22T03:16:00Z,user-106,198.51.100.23,NL,unknown,failure,not_required,vpn
-2026-11-22T09:00:00Z,user-101,192.0.2.41,IN,laptop-101,success,passed,vpn

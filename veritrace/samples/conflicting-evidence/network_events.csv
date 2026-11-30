@@ -1,4 +1,0 @@
-timestamp,src_ip,dst_ip,dst_port,protocol,dns_query,outcome,device,user
-2026-11-22T08:50:00Z,10.0.0.9,10.0.0.2,53,udp,acme-invoices.test,allowed,device-004,user-004
-2026-11-22T09:08:00Z,10.0.0.9,203.0.113.9,443,tcp,,allowed,device-004,user-004
-2026-11-22T09:08:30Z,10.0.0.9,203.0.113.9,443,tcp,,blocked,device-004,user-004

@@ -1,8 +1,0 @@
-timestamp,src_ip,dst_ip,dst_port,protocol,dns_query,outcome,device,user
-2026-11-22T09:01:10Z,10.0.0.5,198.18.0.20,443,tcp,,allowed,device-001,user-001
-2026-11-22T09:06:30Z,10.0.0.5,10.0.0.2,53,udp,acme-invoices.test,allowed,device-001,user-001
-2026-11-22T09:08:00Z,10.0.0.5,203.0.113.9,443,tcp,,allowed,device-001,user-001
-2026-11-22T09:08:20Z,10.0.0.5,203.0.113.9,443,tcp,,allowed,device-001,user-001
-2026-11-22T09:08:40Z,10.0.0.5,203.0.113.9,443,tcp,,allowed,device-001,user-001
-2026-11-22T09:09:00Z,10.0.0.5,203.0.113.9,8443,tcp,,allowed,device-001,user-001
-2026-11-22T09:09:20Z,10.0.0.5,203.0.113.9,8443,tcp,,allowed,device-001,user-001
