@@ -28,6 +28,7 @@ Follows the revised blueprint (service-delivery workflow). Items are marked Done
 | Agent view | Eight named stages (Intake to Supervisor) with status, task output, logs, unavailable sources and supervisor validations, read from stored records | Done |
 | Simulation Lab | Six labelled synthetic scenarios (easy to hard), guided or autopilot runs through the real service | Done |
 | Incident workspace and dashboard | Lifecycle (New to Closed) with enforced rules, assignment, notes, timeline, related incidents, risk trend, action centre, system status | Done |
+| Regulatory filing (India) | Classifies a case against CERT-In (6 hours) and DPDP (72 hours) duties, drafts the filings and the notice to affected people from verified records only, runs the legal clocks, needs a different named approver, records the regulator's reference, exports a hashed evidence pack | Done (drafts only; nothing is sent to a regulator; not legal advice) |
 | Security hardening | Sign-in, two-step sign-in (TOTP), roles, CSRF, shared rate limits, idle and absolute session timeouts, size limits, security headers, HSTS, organisation isolation and creation, SSRF test, scans, backups, HTTPS deploy files | Done (not externally audited) |
 
 The Counterfactual Lab from the first plan was dropped: the revised blueprint removes it.
@@ -82,9 +83,9 @@ cd frontend && npm run build
 ## Known limitations and what is left
 
 - The analyzers and the reasoning engine are rule-based and call no model. A language model is used only by the optional case agent (and the optional brief), and everything it says is verified by rules. No URL is ever visited, resolved or scanned. There is no live threat feed or reputation lookup.
-- Two services are built: phishing and suspicious sign-in. Other catalogue entries are marked coming soon.
+- Three services are built: phishing, suspicious sign-in and suspicious-script triage (static only: scripts are read as text and never run). Other catalogue entries are marked coming soon.
 - The benchmark is six author-written synthetic cases; it is a regression check, not evidence of accuracy on real attacks.
-- Security has had automated scans (bandit, pip-audit, npm audit) and 60+ tests, but no independent penetration test or audit. Do not call it "fully secure". Before putting real customer data in it, get that review.
+- Security has had automated scans (bandit, pip-audit, npm audit) and 400+ tests, but no independent penetration test or audit. Do not call it "fully secure". Before putting real customer data in it, get that review.
 - Authenticator secrets (two-step sign-in) are stored in the database unencrypted; protect the data volume and its backups. There are no recovery codes: an admin resets two-step with "Reset 2-step" or `manage.py reset-mfa`.
 - No single sign-on (SAML/OIDC), no email-based password reset (an admin resets passwords), no per-customer billing or quotas.
 - Storage is SQLite files, one per organisation. That suits a prototype and small deployments; a large multi-tenant service would move to a server database and object storage.
@@ -135,6 +136,16 @@ Open an incident, then **Open investigation**. After analysis, **Run reasoning**
 - **Claim check**: type a report sentence; get Supported, Partly supported, Overstated, Unsupported, Contradicted or Cannot assess, with a suggested safer wording.
 
 Each run is versioned with an input digest and is marked out of date when evidence changes. Reasoning is deterministic and rule-based: the same stored analysis always gives the same output.
+
+## What regulatory filing does
+
+Open an incident, then **Open investigation**, then the **Regulatory** tab. See `docs/regulatory.md` for sources and limits.
+
+- **Classify**: rules map stored findings to the CERT-In list (unauthorised access, phishing, malicious code) and to a possible DPDP personal data breach. The strongest label is "Likely reportable"; it needs a high finding backed by a Supported or Strongly supported malicious explanation. A script that was only read as text is never "Likely". A phishing email alone is not a personal data breach. Facts only the organisation knows (when it noticed the incident, whether personal data was involved) are asked, not guessed.
+- **Draft**: a CERT-In incident report, a Data Protection Board report and a plain-language notice to affected people. Every line comes from a finding, observation or evidence record and carries its ID. What the records cannot supply is marked as an open field. Each draft passes the same text guard as model output (unknown record IDs and certainty wording are rejected).
+- **Approve**: a named approver other than the person who classified. They choose which filings to make and give a reason. If the case changes after classification, approval is refused until it is classified again.
+- **Clocks**: 6 hours (CERT-In) and 72 hours (DPDP) from the time the organisation noticed the incident. The Command Centre lists the clocks that are running. The DPDP breach duty starts on 13 May 2027, so before then its clock is labelled readiness.
+- **Record**: the person files with the regulator themselves, then records the reference number. The clock result (filed in time or not) is stored in the audit chain, and an evidence pack (JSON, with a hash) bundles the drafts, evidence hashes, findings and the audit ledger.
 
 ## What the response layer does
 

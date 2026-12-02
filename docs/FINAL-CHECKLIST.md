@@ -16,12 +16,14 @@
 5. Prompt-injection sample: the email orders the AI to block the resolver; show it refused.
 6. Economics and corpus results: real numbers with failures.
 6b. Approver page (open it on a phone): approve one waiting step; it runs in the sandbox and is checked. Reviewers can use the Reviewer tour page, which lists seven claims and where to check each. For a read-only judge login, create a viewer user on the Administration page.
+6c. Regulatory tab (Investigation page) on the account-takeover case: set when the organisation noticed it, answer the personal-data question, classify, read the CERT-In draft with its open fields, approve as a different person, record a reference. Show the 6-hour clock and the Command Centre list of legal clocks. Say: drafts for a person to file, not legal advice, and the DPDP breach duty starts 13 May 2027.
 7. Weekly report: Firm desk, Clients, "Weekly report" for one client. It lists what the firm did not know (waived evidence) next to what it did.
 
 ## Rules for what you say
 - Say: synthetic data, sandbox only, no outside audit, no accuracy claim on real attacks.
 - Say the numbers exactly as the pages show them. Never round up. Include the failures (9 of 32 malicious cases got a finding but no automatic action, and 2 benign admin scripts raised a finding).
 - Cost and time-saved figures are labelled assumptions; the token counts and touches are measured.
+- Regulatory filing prepares CERT-In and DPDP drafts and clocks. It sends nothing. Say that.
 - Three services exist: phishing, sign-in and suspicious-script triage. Script triage is static only (text patterns, never run); compiled programs and documents are not accepted.
 - Do not say "confirmed", "guaranteed", or "100%" about the tool.
 

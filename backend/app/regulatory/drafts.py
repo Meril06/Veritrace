@@ -1,0 +1,115 @@
+"""Draft filings. Every sentence comes from a stored finding, observation or evidence record, and carries its IDs.
+Anything the records cannot supply is listed as an open field for the organisation, never invented. Each draft is
+then run through the same text guard the language-model output goes through (unknown record IDs, certainty words)."""
+from .. import guard
+
+OPEN = "[NOT IN THE EVIDENCE: the organisation must fill this in before filing]"
+CERT_IN_TO = "CERT-In (incident@cert-in.org.in). Check CERT-In's current reporting instructions before sending."
+DPDP_TO = "Data Protection Board of India (channel to be confirmed once the Board's reporting portal is open)."
+
+SEV_WORD = {"high": "high", "medium": "medium", "low": "low", "info": "informational"}
+
+
+def _facts(ctx, case_inputs: dict) -> dict:
+    obs = lambda *kinds: sorted({o["value"] for o in ctx.obs if o["kind"] in kinds})
+    return {
+        "findings": [{"id": f["id"], "title": f["title"], "severity": f["severity"], "evidence": f["evidence_ids"]} for f in ctx.findings
+                     if f["severity"] in ("medium", "high")],
+        "evidence": [{"id": e["id"], "file": e["filename"], "sha256": e["sha256"], "received": e["received_at"]} for e in ctx.evidence],
+        "ips": obs("ip"), "domains": obs("domain"), "hashes": obs("file_hash"), "senders": obs("email_address"), "users": obs("user"),
+        "inputs": case_inputs,
+    }
+
+
+def _fill(value, open_fields: list[str], label: str) -> str:
+    if value:
+        return str(value)
+    open_fields.append(label)
+    return OPEN
+
+
+def _list(items: list[str], limit: int = 12) -> str:
+    return ", ".join(items[:limit]) + (f" (and {len(items) - limit} more)" if len(items) > limit else "") if items else "none recorded"
+
+
+def _finding_lines(facts: dict) -> list[str]:
+    return [f"- {f['id']} ({SEV_WORD[f['severity']]}): {f['title']}. Evidence: {', '.join(f['evidence']) or 'none'}." for f in facts["findings"]]
+
+
+def _actions(conn, incident_id: str) -> list[str]:
+    rows = conn.execute("SELECT id, template, target, status FROM actions WHERE incident_id = ? AND execution IS NOT NULL ORDER BY id",
+                        (incident_id,)).fetchall()
+    return [f"- {r['id']}: {r['template'].replace('_', ' ')} on {r['target']} ({r['status']}; run in the VERITRACE sandbox, so the organisation must confirm what was applied in its real systems)" for r in rows]
+
+
+def build(conn, incident: dict, ctx, cls: dict, inputs: dict, noticed_at: str) -> dict:
+    facts = _facts(ctx, inputs)
+    out = {}
+    if cls["cert_in"]["applies"] != "not_established":
+        out["cert_in"] = _cert_in(conn, incident, cls, inputs, noticed_at, facts)
+    if cls["dpdp"]["applies"] != "not_established":
+        out["dpdp_board"] = _dpdp_board(conn, incident, cls, inputs, noticed_at, facts)
+        out["dpdp_principals"] = _principals(incident, cls, inputs, noticed_at, facts)
+    for d in out.values():
+        reason = guard.check(d["body"], facts)
+        d["verification"] = {"passed": reason is None, "reason": reason,
+                             "checks": "record IDs exist in the case; no certainty wording"}
+    return out
+
+
+def _wrap(kind, title, to, sections, open_fields, cls_block):
+    body = "\n\n".join(f"{h}\n{t}" for h, t in sections)
+    return {"kind": kind, "title": title, "to": to, "sections": [{"heading": h, "text": t} for h, t in sections],
+            "body": body, "open_fields": open_fields, "basis": cls_block.get("basis", [])}
+
+
+def _cert_in(conn, inc, cls, inp, noticed_at, facts):
+    of: list[str] = []
+    c = cls["cert_in"]
+    sections = [
+        ("1. Reporting organisation", f"Name: {_fill(inp.get('org_name'), of, 'organisation name')}\n"
+         f"Contact: {_fill(inp.get('contact_name'), of, 'contact person')}, {_fill(inp.get('contact_email'), of, 'contact email')}, {_fill(inp.get('contact_phone'), of, 'contact phone')}"),
+        ("2. Type of incident (CERT-In list)", "; ".join(c["types"]) + f"\nBasis in this case: {', '.join(c['basis'])}. Rated '{c['applies']}', which is a proposal for a person to decide."),
+        ("3. When it was noticed", f"{noticed_at} (UTC). The 6-hour reporting period runs from this time."),
+        ("4. Systems and people affected", _fill(inc.get("affected"), of, "affected systems and users") + f"\nUsers seen in the records: {_list(facts['users'])}."),
+        ("5. What the records show", "\n".join(_finding_lines(facts)) or "No medium or high findings."),
+        ("6. Indicators", f"IP addresses: {_list(facts['ips'])}\nDomains: {_list(facts['domains'])}\nFile hashes (SHA256): {_list(facts['hashes'])}\nSender addresses: {_list(facts['senders'])}"),
+        ("7. Evidence held", "\n".join(f"- {e['id']}: {e['file']} (SHA256 {e['sha256']}, received {e['received']})" for e in facts["evidence"]) +
+         "\nThe case's audit ledger is hash-chained; the evidence pack is attached."),
+        ("8. Actions taken", "\n".join(_actions(conn, inc["id"])) or "No action has been run through VERITRACE."),
+        ("9. Impact", _fill(None, of, "business impact (systems down, data affected)")),
+    ]
+    return _wrap("cert_in", "CERT-In incident report (draft)", CERT_IN_TO, sections, of, c)
+
+
+def _dpdp_board(conn, inc, cls, inp, noticed_at, facts):
+    of: list[str] = []
+    c = cls["dpdp"]
+    sections = [
+        ("1. Data Fiduciary", f"Name: {_fill(inp.get('org_name'), of, 'organisation name')}\nContact: {_fill(inp.get('contact_name'), of, 'contact person')}, {_fill(inp.get('contact_email'), of, 'contact email')}"),
+        ("2. Nature of the breach", f"{c['reason']} Basis: {', '.join(c['basis']) or 'none'}.\n" + "\n".join(_finding_lines(facts))),
+        ("3. Extent", _fill(inp.get("extent"), of, "number of Data Principals and kinds of personal data affected")),
+        ("4. Timing", f"Became aware: {noticed_at} (UTC). The 72-hour detailed report is due 72 hours after this time."),
+        ("5. Location", "Affected systems: " + _fill(inc.get("affected"), of, "affected systems")),
+        ("6. Likely impact", _fill(inp.get("impact"), of, "likely impact on Data Principals")),
+        ("7. Events and circumstances (for the 72-hour report)", "\n".join(_finding_lines(facts)) or "none recorded"),
+        ("8. Measures taken or proposed", "\n".join(_actions(conn, inc["id"])) or "No action has been run through VERITRACE."),
+        ("9. Person who caused the breach", f"Indicators recorded: IP addresses {_list(facts['ips'])}; domains {_list(facts['domains'])}. The records do not identify a person."),
+        ("10. Intimation to Data Principals", "See the separate notice to affected people. Record when and how it was sent."),
+    ]
+    return _wrap("dpdp_board", "Data Protection Board intimation and 72-hour report (draft)", DPDP_TO, sections, of, c)
+
+
+def _principals(inc, cls, inp, noticed_at, facts):
+    of: list[str] = []
+    org = _fill(inp.get("org_name"), of, "organisation name")
+    what = "; ".join(sorted({f["title"].lower() for f in facts["findings"]})) or "unusual activity"
+    sections = [
+        ("Subject", f"A security incident at {org} that may involve your personal data"),
+        ("What happened", f"On {noticed_at} (UTC) we noticed a security incident. Our review recorded: {what}."),
+        ("What information may be involved", _fill(inp.get("extent"), of, "kinds of personal data involved")),
+        ("What we have done", "We are investigating, we have reported the incident to the authorities as the law requires, and we are working to stop it happening again."),
+        ("What you can do", "Change your password for our service and for any account that uses the same password. Turn on two-step sign-in. Do not share one-time codes. Be careful with messages that ask you to click a link or pay money."),
+        ("Who to contact", f"{_fill(inp.get('contact_name'), of, 'contact person')}, {_fill(inp.get('contact_email'), of, 'contact email')}, {_fill(inp.get('contact_phone'), of, 'contact phone')}"),
+    ]
+    return _wrap("dpdp_principals", "Notice to affected people (draft)", "Each affected Data Principal, by a channel you normally use with them.", sections, of, cls["dpdp"])

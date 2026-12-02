@@ -3,6 +3,7 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import DashboardPanels from "./DashboardPanels";
 import FirmPanel from "./FirmPanel";
+import { Clock } from "./Regulatory";
 import { STATUS_KIND, STATUS_LABEL } from "./ServiceDetail";
 import {
   Badge,
@@ -103,6 +104,7 @@ export default function CommandCentre() {
   const incidents = useLoad(api.incidents);
   const services = useLoad(api.services);
   const activity = useLoad(() => api.activity(12));
+  const regClocks = useLoad(api.regClocks);
 
   return (
     <div>
@@ -118,6 +120,18 @@ export default function CommandCentre() {
         { label: "Quarantined files", value: stats.data?.quarantined_total ?? "–" },
       ]} />
       <FirmPanel />
+      {(regClocks.data?.length ?? 0) > 0 && (
+        <Section title="Legal clocks running">
+          <div className="grid gap-2">
+            {regClocks.data!.map((c) => (
+              <div key={`${c.incident_id}-${c.kind}`}>
+                <Link to={`/incidents/${c.incident_id}/investigation`} className="mono text-xs">{c.incident_id} {c.title}</Link>
+                <Clock c={c} />
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
       <DashboardPanels />
 
       <Section title="Services">

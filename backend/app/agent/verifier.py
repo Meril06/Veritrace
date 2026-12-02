@@ -31,7 +31,7 @@ MAX_ACTIONS = 12
 # Record IDs the agent may cite. Rule IDs (R-IOC-001), policy IDs (P-005) and task IDs (T-07) are not records.
 ID_RE = re.compile(r"\b(?:[A-Z]{1,4}-(?:\d{2,4}|[A-E]))\b")
 RULE_ID_RE = re.compile(r"\b[A-Z]-[A-Z]{2,5}-\d{2,4}\b")
-OVERCLAIM_RE = re.compile(r"\b(confirmed|confirms|definitely|certainly|proven|proves|conclusively|100\s?%|undoubtedly)\b", re.I)
+OVERCLAIM_RE = re.compile(r"\b(?:confirmed|confirms|definitely|certainly|proven|proves|conclusively|undoubtedly)\b|\b100\s?%", re.I)
 NEGATED_RE = re.compile(r"\b(?:not|never|cannot|can't|isn't|is\s+not|un|without)\W*(?:be\W+|been\W+)?(?:confirmed|confirm|proven)\b", re.I)
 
 

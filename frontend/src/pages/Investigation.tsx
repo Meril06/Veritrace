@@ -19,9 +19,10 @@ import EvidenceGraph from "./EvidenceGraph";
 import AssessmentPanel from "./AssessmentPanel";
 import BriefCard from "./BriefCard";
 import ReviewerCard from "./ReviewerCard";
+import RegulatoryPanel from "./Regulatory";
 import { can, useAuth } from "../auth";
 
-type Tab = "assessment" | "story" | "graph" | "arena" | "debt" | "conflicts" | "review" | "claims" | "qa";
+type Tab = "assessment" | "story" | "graph" | "arena" | "debt" | "conflicts" | "review" | "claims" | "qa" | "regulatory";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "assessment", label: "Risk assessment" },
@@ -33,6 +34,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "review", label: "Reviewer" },
   { id: "claims", label: "Claim check" },
   { id: "qa", label: "Quality gate" },
+  { id: "regulatory", label: "Regulatory" },
 ];
 
 const LABEL_KIND: Record<StoryEntry["label"], BadgeKind> = {
@@ -747,6 +749,7 @@ export default function Investigation() {
                 <QualityGate id={id} version={ready.version} onChanged={run.reload} />
               </Section>
             )}
+            {tab === "regulatory" && <RegulatoryPanel id={id} />}
             {tab === "claims" && (
               <Section title="Claim check">
                 <ClaimCheck id={id} onChanged={run.reload} />

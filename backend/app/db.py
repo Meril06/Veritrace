@@ -331,6 +331,21 @@ CREATE TABLE IF NOT EXISTS limitations (
     PRIMARY KEY (incident_id, id)
 );
 
+CREATE TABLE IF NOT EXISTS regulatory_cases (
+    incident_id TEXT PRIMARY KEY REFERENCES incidents(id),
+    inputs TEXT NOT NULL,
+    classification TEXT NOT NULL,
+    drafts TEXT NOT NULL,
+    digest TEXT NOT NULL,
+    status TEXT NOT NULL,
+    classified_by TEXT NOT NULL,
+    classified_at TEXT NOT NULL,
+    approved_by TEXT,
+    approved_at TEXT,
+    approval_note TEXT,
+    filings TEXT NOT NULL DEFAULT '{}'
+);
+
 CREATE TABLE IF NOT EXISTS audit_events (
     incident_id TEXT NOT NULL REFERENCES incidents(id),
     seq INTEGER NOT NULL,

@@ -654,6 +654,26 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return r.json() as Promise<T>;
 }
 
+
+export type RegLevel = "likely" | "possible" | "not_established";
+export type RegKind = "cert_in" | "dpdp_board" | "dpdp_principals";
+export type RegClock = { kind: RegKind; name: string; starts_at: string; due_at: string; hours: number; state: "on_track" | "at_risk" | "breached" | "met";
+  remaining_s: number | null; submitted_at: string | null; filing_status: string; legally_in_force?: boolean; note?: string };
+export type RegDraft = { kind: RegKind; title: string; to: string; body: string; sections: { heading: string; text: string }[]; open_fields: string[];
+  basis: string[]; verification: { passed: boolean; reason: string | null; checks: string } };
+export type RegInputs = { personal_data: "yes" | "no" | "unknown"; noticed_at: string; org_name: string | null; contact_name: string | null;
+  contact_email: string | null; contact_phone: string | null; extent: string | null; impact: string | null };
+export type Regulatory =
+  | { exists: false }
+  | { exists: true; status: "proposed" | "approved"; inputs: RegInputs; stale: boolean; notice: string; clocks: RegClock[];
+      classification: { cert_in: { applies: RegLevel; types: string[]; basis: string[]; reason: string };
+        dpdp: { applies: RegLevel; basis: string[]; reason: string; in_force: boolean; in_force_from: string };
+        leading_hypothesis: string | null; open_questions: string[] };
+      drafts: Partial<Record<RegKind, RegDraft>>;
+      filings: Partial<Record<RegKind, { status: "draft" | "approved" | "not_required" | "submitted"; reference?: string; submitted_at?: string }>>;
+      classified_by: string; classified_at: string; approved_by: string | null; approved_at: string | null; approval_note: string | null };
+export type RegFirmClock = RegClock & { incident_id: string; title: string };
+
 const json = (body: unknown): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -867,6 +887,13 @@ export const api = {
   autonomy: () => req<AutonomySettings>("/firm/autonomy"),
   setAutonomy: (mode: string) => req<AutonomySettings>("/admin/autonomy", { ...json({ mode }), method: "PUT" }),
   firmMetrics: () => req<FirmMetrics>("/firm/metrics"),
+  regulatory: (id: string) => req<Regulatory>(`/incidents/${id}/regulatory`),
+  regClassify: (id: string, body: Partial<RegInputs> & { actor?: string }) => req<Regulatory>(`/incidents/${id}/regulatory/classify`, json(body)),
+  regApprove: (id: string, body: { approver: string; note: string; file: RegKind[] }) => req<Regulatory>(`/incidents/${id}/regulatory/approve`, json(body)),
+  regSubmitted: (id: string, kind: RegKind, body: { approver: string; reference: string; note?: string; acknowledge_open_fields?: boolean }) =>
+    req<Regulatory>(`/incidents/${id}/regulatory/filings/${kind}/submitted`, json(body)),
+  regPackUrl: (id: string) => `/api/incidents/${id}/regulatory/pack`,
+  regClocks: () => req<RegFirmClock[]>(`/regulatory/clocks`),
   runAgent: (incidentId: string) => req<AgentRun>(`/incidents/${incidentId}/agent/run`, { method: "POST" }),
   benchLatest: () => req<BenchRun | null>("/evaluation/latest"),
   benchRuns: () => req<BenchRunRow[]>("/evaluation/runs"),

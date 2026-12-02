@@ -7,6 +7,8 @@
 - Actions go through a policy gate. Low-risk reversible ones may be auto-approved under strict written conditions; medium and high risk always need a named person. Every step is in a tamper-evident audit chain.
 - Prompt injection inside evidence is tested: obeyed 0 of 9 in the corpus; a scripted obedient model's 236 bad actions and 177 bad claims never reached an approvable state or a report.
 
+**Finish the whole job.** A small business hit by an attack owes the government a report within 6 hours (CERT-In) and, from 13 May 2027, a breach report within 72 hours (DPDP). The agent drafts both and the notice to affected people from verified records, runs the clocks, and a different named person approves and files. Nothing is sent by the system, and it is not legal advice.
+
 **Run like a firm.** Customer portal, SLA timers (clock pauses when we wait for the customer), escalation queue for the cases that need a person, per-client view, and unit economics with every assumption labelled.
 
 **Runs on free tiers.** Works with no model at all (rule planner), or with a free provider key; recorded runs replay offline.
