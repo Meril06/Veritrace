@@ -1,89 +1,81 @@
-/** Brand mark and line icons. Flat, one stroke weight, palette colours only. */
-import { ReactNode } from "react";
+/** Brand mark, Material Symbols icons and the two illustrations. Palette: Patchwork dark (docs/ui-system.md). */
+import { CSSProperties } from "react";
 
-/** A case-file square with a trace running through it and one marked node. */
-export function Mark({ size = 28, onDark = false }: { size?: number; onDark?: boolean }) {
-  const edge = onDark ? "#FAF3E0" : "#2A6F97";
+/** Rounded mint tile with a trace running through it and one amber node. */
+export function Mark({ size = 28 }: { size?: number; onDark?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="VERITRACE">
-      <rect x="2" y="2" width="28" height="28" rx="3" fill="none" stroke={edge} strokeWidth="2" />
-      <path d="M7 9 L13 23 L19 12 L25 20" fill="none" stroke={edge} strokeWidth="2" strokeLinejoin="round" strokeLinecap="square" />
-      <rect x="22" y="17" width="6" height="6" fill="#C17C5A" />
+      <rect width="32" height="32" rx="9" fill="#8BD6B6" />
+      <path d="M8 10 L14 23 L19 13 L24 20" fill="none" stroke="#003828" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="24" cy="20" r="3.2" fill="#D97706" stroke="#8BD6B6" strokeWidth="1.5" />
     </svg>
   );
 }
 
-const P: Record<string, ReactNode> = {
-  dashboard: (<><rect x="3" y="3" width="7" height="8" /><rect x="14" y="3" width="7" height="5" /><rect x="14" y="12" width="7" height="9" /><rect x="3" y="15" width="7" height="6" /></>),
-  services: (<><path d="M4 7h16v12H4z" /><path d="M4 7l3-3h5l2 3" /><path d="M8 13h8M8 16h5" /></>),
-  lab: (<><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" /><path d="M8 15h8" /></>),
-  evaluation: (<><path d="M4 20V4M4 20h16" /><path d="M8 16v-4M12 16V8M16 16v-6" /></>),
-  plus: (<><rect x="3" y="3" width="18" height="18" /><path d="M12 8v8M8 12h8" /></>),
-  admin: (<><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></>),
-  out: (<><path d="M10 4H5v16h5" /><path d="M15 8l4 4-4 4M19 12H9" /></>),
-  menu: (<><path d="M4 7h16M4 12h16M4 17h16" /></>),
-  close: (<><path d="M6 6l12 12M18 6L6 18" /></>),
+/** App icon names map to Material Symbols (the icon set used by the Stitch design). */
+const MS: Record<string, string> = {
+  dashboard: "dashboard", services: "inventory_2", lab: "science", evaluation: "monitoring", plus: "add_circle", admin: "verified_user",
+  out: "logout", menu: "menu", close: "close", search: "search", arrow: "arrow_forward", up: "arrow_upward", shield: "shield_lock",
+  desk: "support_agent", inbox: "inbox", portal: "contacts", day: "schedule", tour: "tour", economics: "payments", waiver: "rule",
+  check: "check_circle", warn: "warning", bolt: "bolt", doc: "description", clock: "timer", radar: "radar",
 };
 
-export function Icon({ name, size = 18 }: { name: keyof typeof P | string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-      strokeLinejoin="round" strokeLinecap="square" aria-hidden="true" className="shrink-0">
-      {P[name]}
-    </svg>
-  );
+export function Icon({ name, size = 18, fill = false }: { name: string; size?: number; fill?: boolean }) {
+  const style: CSSProperties = { fontSize: size, fontVariationSettings: `'FILL' ${fill ? 1 : 0}, 'wght' 400, 'opsz' 24` };
+  return <span className="material-symbols-outlined ms shrink-0" style={style} aria-hidden="true">{MS[name] ?? name}</span>;
 }
 
-/** Evidence-ledger picture for the sign-in side panel: linked records, one marked as disputed. Static. */
+/** Evidence-ledger picture for the sign-in panel: linked records, one marked as disputed. */
 export function LedgerArt() {
   const rec = (x: number, y: number, id: string, hash: string, flag = false, d = 0) => (
     <g key={id} className="vt-rise" style={{ ["--d" as string]: `${d}ms` }}>
-      <rect x={x} y={y} width="188" height="56" rx="3" fill="#FAF3E0" stroke={flag ? "#C17C5A" : "#14303F"} strokeWidth="1.5" strokeDasharray={flag ? "5 4" : undefined} />
-      <rect x={x} y={y} width="5" height="56" fill={flag ? "#C17C5A" : "#2A6F97"} />
-      <text x={x + 16} y={y + 22} fontFamily="IBM Plex Mono, monospace" fontSize="12" fontWeight="500" fill="#14303F">{id}</text>
-      <text x={x + 16} y={y + 42} fontFamily="IBM Plex Mono, monospace" fontSize="11" fill="#14303F">sha256 {hash}</text>
-      <text x={x + 172} y={y + 22} fontFamily="IBM Plex Sans, sans-serif" fontSize="10" fontWeight="600" textAnchor="end" fill="#14303F">{flag ? "DISPUTED" : "OBSERVED"}</text>
+      <rect x={x} y={y} width="196" height="60" rx="12" fill="#1F201E" stroke={flag ? "#D97706" : "#3F4944"} strokeWidth="1.4" strokeDasharray={flag ? "5 4" : undefined} />
+      <rect x={x + 1} y={y + 12} width="3.5" height="36" rx="2" fill={flag ? "#D97706" : "#8BD6B6"} />
+      <text x={x + 18} y={y + 24} fontFamily="Fira Code, monospace" fontSize="12" fontWeight="500" fill={flag ? "#FFB77D" : "#8BD6B6"}>{id}</text>
+      <text x={x + 18} y={y + 44} fontFamily="Fira Code, monospace" fontSize="10.5" fill="#BEC9C2">sha256 {hash}</text>
+      <rect x={x + 120} y={y + 11} width="66" height="19" rx="9.5" fill={flag ? "#33260F" : "rgba(139,214,182,.12)"} />
+      <text x={x + 153} y={y + 24} fontFamily="Work Sans, sans-serif" fontSize="9.5" fontWeight="600" textAnchor="middle" fill={flag ? "#FFB77D" : "#8BD6B6"}>{flag ? "Disputed" : "Observed"}</text>
     </g>
   );
   return (
-    <svg viewBox="0 0 260 330" className="w-full max-w-[300px]" role="img" aria-label="Three evidence records, each linked to the one before by its hash. One is marked disputed.">
-      {rec(8, 8, "EV-001", "9f3a…c1", false, 150)}
-      <g className="vt-fade" style={{ ["--d" as string]: "450ms" }}><path d="M102 64v26" stroke="#FAF3E0" strokeWidth="2" /><rect x="97" y="90" width="10" height="10" fill="#89C2D9" /></g>
-      {rec(36, 104, "EV-002", "41be…07", false, 600)}
-      <g className="vt-fade" style={{ ["--d" as string]: "900ms" }}><path d="M130 160v26" stroke="#FAF3E0" strokeWidth="2" /><rect x="125" y="186" width="10" height="10" fill="#89C2D9" /></g>
-      {rec(64, 200, "EV-003", "e7d0…5a", true, 1050)}
-      <path d="M158 256v22" stroke="#FAF3E0" strokeWidth="2" strokeDasharray="3 4" />
-      <text x="158" y="304" fontFamily="IBM Plex Sans, sans-serif" fontSize="12" textAnchor="middle" fill="#FAF3E0">Each record carries the hash of the last.</text>
-      <text x="158" y="322" fontFamily="IBM Plex Sans, sans-serif" fontSize="12" textAnchor="middle" fill="#FAF3E0">Change one and the chain shows it.</text>
+    <svg viewBox="0 0 260 340" className="w-full max-w-[300px] float-slow" role="img" aria-label="Three evidence records, each linked to the one before by its hash. One is marked disputed.">
+      {rec(6, 8, "EV-001", "9f3a…c1", false, 150)}
+      <g className="vt-fade" style={{ ["--d" as string]: "450ms" }}><path d="M104 68v28" stroke="#8BD6B6" strokeWidth="2" strokeLinecap="round" /><circle cx="104" cy="96" r="4.5" fill="#8BD6B6" /></g>
+      {rec(34, 104, "EV-002", "41be…07", false, 600)}
+      <g className="vt-fade" style={{ ["--d" as string]: "900ms" }}><path d="M132 164v28" stroke="#8BD6B6" strokeWidth="2" strokeLinecap="round" /><circle cx="132" cy="192" r="4.5" fill="#8BD6B6" /></g>
+      {rec(58, 200, "EV-003", "e7d0…5a", true, 1050)}
+      <path d="M156 260v24" stroke="#D97706" strokeWidth="2" strokeDasharray="3 4" />
+      <text x="130" y="308" fontFamily="Work Sans, sans-serif" fontSize="12" textAnchor="middle" fill="#E4E2DF">Each record carries the hash of the last.</text>
+      <text x="130" y="326" fontFamily="Work Sans, sans-serif" fontSize="12" textAnchor="middle" fill="#BEC9C2">Change one and the chain shows it.</text>
     </svg>
   );
 }
 
-/** Case-board picture for the page heroes: three records staircase down, a trace runs to one marked node. Flat, draws once. */
+/** Case-board picture for page heroes: three records staircase down, a trace runs to one marked node. Draws once. */
 export function HeroArt() {
-  const card = (x: number, y: number, id: string, fill: string, d: number, flag = false) => (
+  const card = (x: number, y: number, id: string, d: number, flag = false) => (
     <g key={id} className="vt-rise" style={{ ["--d" as string]: `${d}ms` }}>
-      <rect x={x} y={y} width="104" height="40" rx="3" fill={fill} stroke="#14303F" strokeWidth="1.5" strokeDasharray={flag ? "5 4" : undefined} />
-      <rect x={x} y={y} width="6" height="40" fill={flag ? "#C17C5A" : "#2A6F97"} />
-      <text x={x + 16} y={y + 17} fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="500" fill="#14303F">{id}</text>
-      <rect x={x + 16} y={y + 25} width={flag ? 54 : 70} height="4" fill="#14303F" />
-      <rect x={x + 16 + (flag ? 60 : 76)} y={y + 25} width="6" height="4" fill="#14303F" />
+      <rect x={x} y={y} width="112" height="44" rx="11" fill="#1B1C1A" stroke={flag ? "#D97706" : "#3F4944"} strokeWidth="1.3" strokeDasharray={flag ? "5 4" : undefined} />
+      <rect x={x + 1} y={y + 10} width="3.5" height="24" rx="2" fill={flag ? "#D97706" : "#8BD6B6"} />
+      <text x={x + 16} y={y + 19} fontFamily="Fira Code, monospace" fontSize="11" fontWeight="500" fill={flag ? "#FFB77D" : "#8BD6B6"}>{id}</text>
+      <rect x={x + 16} y={y + 27} width={flag ? 52 : 70} height="4" rx="2" fill="#3F4944" />
+      <rect x={x + 16 + (flag ? 58 : 76)} y={y + 27} width="8" height="4" rx="2" fill={flag ? "#D97706" : "#5E9482"} />
     </g>
   );
-  const nodes: [number, number][] = [[196, 20], [232, 56], [262, 34], [296, 84]];
+  const nodes: [number, number][] = [[206, 22], [240, 58], [270, 36], [302, 86]];
   return (
-    <svg viewBox="0 0 320 166" className="hero-art" role="img" aria-label="Three evidence records linked to a trace that ends at one marked node.">
-      {card(0, 6, "EV-001", "#FAF3E0", 150)}
-      {card(52, 58, "EV-002", "#D0E2E8", 300)}
-      {card(104, 110, "EV-003", "#FAF3E0", 450, true)}
-      <path d="M104 26 H196" stroke="#FAF3E0" strokeWidth="2" strokeDasharray="3 4" fill="none" className="vt-fade" style={{ ["--d" as string]: "500ms" }} />
-      <path d="M196 20 L232 56 L262 34 L296 84 L248 118" pathLength={1} className="vt-draw" style={{ ["--d" as string]: "600ms" }}
-        fill="none" stroke="#FAF3E0" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="square" />
+    <svg viewBox="0 0 330 170" className="hero-art float-slow" role="img" aria-label="Three evidence records linked to a trace that ends at one marked node.">
+      {card(0, 6, "EV-001", 150)}
+      {card(52, 60, "EV-002", 300)}
+      {card(104, 114, "EV-003", 450, true)}
+      <path d="M112 28 H206" stroke="#5E9482" strokeWidth="1.6" strokeDasharray="3 4" fill="none" className="vt-fade" style={{ ["--d" as string]: "500ms" }} />
+      <path d="M206 22 L240 58 L270 36 L302 86 L258 120" pathLength={1} className="vt-draw" style={{ ["--d" as string]: "600ms" }}
+        fill="none" stroke="#8BD6B6" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
       {nodes.map(([x, y], i) => (
-        <rect key={i} x={x - 5} y={y - 5} width="10" height="10" fill="#89C2D9" stroke="#14303F" strokeWidth="1.5" className="vt-fade" style={{ ["--d" as string]: `${700 + i * 120}ms` }} />
+        <circle key={i} cx={x} cy={y} r="5.5" fill="#131412" stroke="#8BD6B6" strokeWidth="2" className="vt-fade" style={{ ["--d" as string]: `${700 + i * 120}ms` }} />
       ))}
-      <rect x="243" y="113" width="10" height="10" fill="#C17C5A" stroke="#14303F" strokeWidth="1.5" className="vt-fade" style={{ ["--d" as string]: "1200ms" }} />
-      <text x="316" y="150" fontFamily="IBM Plex Mono, monospace" fontSize="10" fill="#FAF3E0" textAnchor="end" className="vt-fade" style={{ ["--d" as string]: "1300ms" }}>3 records, 1 disputed</text>
+      <circle cx="258" cy="120" r="7" fill="#D97706" stroke="#131412" strokeWidth="2" className="vt-fade" style={{ ["--d" as string]: "1200ms" }} />
+      <text x="326" y="156" fontFamily="Fira Code, monospace" fontSize="10" fill="#BEC9C2" textAnchor="end" className="vt-fade" style={{ ["--d" as string]: "1300ms" }}>3 records, 1 disputed</text>
     </svg>
   );
 }

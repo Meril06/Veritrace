@@ -6,7 +6,7 @@ model was given, or says something is confirmed. Rejections are recorded in the 
 import json
 import re
 
-from .agent.verifier import NEGATED_RE, OVERCLAIM_RE
+from .agent.verifier import overclaims
 
 ID_RE = re.compile(r"\b[A-Z]{1,4}-\d{2,4}\b")
 
@@ -24,7 +24,7 @@ def check(text: str, facts) -> str | None:
         return f"the draft cited IDs that are not in the records: {', '.join(stray)}"
     # Same rule as the case agent's verifier: strip negated phrases ("not confirmed") first, then look for any
     # certainty word. One negation must never excuse a different claim elsewhere in the text.
-    if OVERCLAIM_RE.search(NEGATED_RE.sub(" ", text)):
+    if overclaims(text):
         return "the draft stated something as confirmed or certain"
     return None
 

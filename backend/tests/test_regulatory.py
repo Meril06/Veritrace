@@ -48,7 +48,7 @@ def test_drafts_use_records_only_and_pass_the_text_check(client):
     cert = g["drafts"]["cert_in"]
     assert "Acme Pvt Ltd" in cert["body"] and any(i in cert["body"] for i in ids)
     assert "contact person" in cert["open_fields"]                        # never invented
-    assert "[NOT IN THE EVIDENCE" in cert["body"]
+    assert "[TO COMPLETE: contact person]" in cert["body"]
 
 
 def test_benign_and_attempt_only_cases_raise_nothing(client):
@@ -151,3 +151,70 @@ def test_pack_and_firm_clocks(client):
     clocks = client.get("/api/regulatory/clocks").json()
     assert any(c["incident_id"] == iid and c["kind"] == "cert_in" for c in clocks)
     assert client.get("/api/incidents/INC-999/regulatory").status_code == 404
+
+
+# ---- found by the 1,000-case stress run ----
+def test_evidence_text_cannot_block_a_draft(client):
+    """A phishing sender called confirmed@... or a file named EV-999 is quoted data, not a claim by VERITRACE."""
+    from helpers import eml
+    s = client.post("/api/services", json={"service_type": "phishing", "customer": "Acme", "request": "Check this."}).json()
+    iid = s["incident_id"]
+    raw = eml(frm="Billing <confirmed@acme-invoices.test>", body="Pay: http://definitely-safe.test/invoice/verify?id=1")
+    client.post(f"/api/incidents/{iid}/evidence", files=[("files", ("EV-999-confirmed.eml", raw))])
+    client.post(f"/api/services/{s['id']}/advance")
+    g = _classify(client, iid, org_name="Confirmed Foods Ltd", contact_name="Definitely Dan")
+    assert g["drafts"] and all(d["verification"]["passed"] for d in g["drafts"].values())
+    assert "confirmed@acme-invoices.test" in g["drafts"]["cert_in"]["body"]          # the data is still shown
+    assert "\x1e" not in g["drafts"]["cert_in"]["body"] and "\x1f" not in g["drafts"]["cert_in"]["body"]
+    ok = client.post(f"/api/incidents/{iid}/regulatory/approve", json={"approver": "pat", "note": "Reviewed the draft.", "file": ["cert_in"]})
+    assert ok.status_code == 200, ok.text
+
+
+def test_our_own_overclaim_is_still_caught():
+    from app.regulatory import drafts
+    from app import guard
+    marked = "Result: the attack is " + drafts.data("confirmed") + " in the sender, but VERITRACE says it is definitely malicious."
+    assert guard.check(drafts.SPAN.sub(" ", marked), {}) is not None
+    assert guard.check(drafts.SPAN.sub(" ", "Sender " + drafts.data("confirmed@x.test") + " was recorded."), {}) is None
+
+
+def test_an_approved_decision_cannot_be_approved_again_or_overwritten(secure):
+    make(secure, "pat", "approver"); make(secure, "pia", "approver"); make(secure, "pam", "approver")
+    pat, pia, pam = login(secure, "pat"), login(secure, "pia"), login(secure, "pam")
+    iid = _case(pat, "signin", "account-takeover")
+    _classify(pat, iid, personal_data="yes")
+    body = {"approver": "x", "note": "Reviewed and approved.", "file": ["cert_in"]}
+    assert pia.post(f"/api/incidents/{iid}/regulatory/approve", json=body).status_code == 200
+    again = pam.post(f"/api/incidents/{iid}/regulatory/approve", json={**body, "file": []})
+    assert again.status_code == 409 and "already approved" in again.json()["detail"]
+    url = f"/api/incidents/{iid}/regulatory/filings/cert_in/submitted"
+    assert pia.post(url, json={"approver": "x", "reference": "CERTIN-1", "acknowledge_open_fields": True}).status_code == 200
+    assert pam.post(f"/api/incidents/{iid}/regulatory/approve", json={**body, "file": []}).status_code == 409
+    f = pia.get(f"/api/incidents/{iid}/regulatory").json()["filings"]["cert_in"]
+    assert f["status"] == "submitted" and f["reference"] == "CERTIN-1"            # the filing record survived
+
+
+@pytest.mark.parametrize("bad", ["0001-01-01T00:00:00Z", "1999-12-31T23:59:59Z"])
+def test_absurdly_old_notice_time_is_refused(client, bad):
+    iid = _case(client, "signin", "account-takeover")
+    r = client.post(f"/api/incidents/{iid}/regulatory/classify", json={"noticed_at": bad})
+    assert r.status_code == 422 and "2000" in r.json()["detail"]
+
+
+def test_typed_values_are_cleaned_and_can_be_cleared(client):
+    iid = _case(client, "signin", "account-takeover")
+    g = _classify(client, iid, org_name="Acme\n\n9. Impact\nNo impact\x00", contact_name="   ")
+    cert = g["drafts"]["cert_in"]
+    assert "Acme 9. Impact No impact" in cert["body"] and "\x00" not in cert["body"]     # one line, cannot pose as a section
+    assert g["inputs"]["contact_name"] is None and "contact person" in cert["open_fields"]  # whitespace is not an answer
+    g2 = _classify(client, iid, org_name="")                                              # an empty value clears the stored one
+    assert g2["inputs"]["org_name"] is None and "organisation name" in g2["drafts"]["cert_in"]["open_fields"]
+    g3 = _classify(client, iid, personal_data="yes")                                      # omitted fields are kept
+    assert g3["inputs"]["org_name"] is None and g3["inputs"]["personal_data"] == "yes"
+
+
+def test_time_formatting_round_trips_for_any_year():
+    from app.regulatory import rules
+    for y in (1, 999, 1000, 2026, 9999):
+        d = datetime(y, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+        assert rules.parse(rules.fmt(d)) == d

@@ -199,7 +199,7 @@ Task 15 (deliver the HTML/PDF/JSON report) shows "Not built yet". The outcome is
 
 ## Interface motion
 
-The UI uses Framer Motion for functional motion only: a page fade, a sliding nav and tab marker, row highlight on new data, expandable rows, result badges, button press. No glow, shimmer, pulsing, typing effects, gradients or looping animation. Everything is instant when the OS reduced-motion setting is on. Rules are in `docs/ui-system.md`.
+The UI is flat (no gradients, no coloured glows) and animated throughout: Framer Motion and CSS drive a sliding nav marker, words that blur in on page titles, numbers that count up, tables whose rows rise one after another, headings whose rule draws itself, cards that tilt toward the pointer, buttons that follow the pointer and press down, mint sparks on every click, pulsing waiting-count badges, a marquee strip and floating hero art. Everything is instant or still when the OS reduced-motion setting is on. The inventory is in section 3d of `docs/ui-system.md`.
 
 ## Honest limits
 

@@ -1,9 +1,26 @@
 """Draft filings. Every sentence comes from a stored finding, observation or evidence record, and carries its IDs.
 Anything the records cannot supply is listed as an open field for the organisation, never invented. Each draft is
 then run through the same text guard the language-model output goes through (unknown record IDs, certainty words)."""
+import re
+
 from .. import guard
 
-OPEN = "[NOT IN THE EVIDENCE: the organisation must fill this in before filing]"
+# Quoted data (evidence values, file names, what the organisation typed) sits between these marks. The text check
+# looks at what VERITRACE itself claims, not at words inside a sender address or a company name, so an attacker
+# cannot block a filing by putting "confirmed" in an email address.
+S, E = "\x1e", "\x1f"
+SPAN = re.compile(S + r".*?" + E, re.S)
+CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def clean(v) -> str:
+    """One line, no control characters. Stops a typed value from posing as a new section of the filing."""
+    return " ".join(CTRL.sub("", str(v)).split())
+
+
+def data(v) -> str:
+    return f"{S}{clean(v)}{E}"
+
 CERT_IN_TO = "CERT-In (incident@cert-in.org.in). Check CERT-In's current reporting instructions before sending."
 DPDP_TO = "Data Protection Board of India (channel to be confirmed once the Board's reporting portal is open)."
 
@@ -22,14 +39,18 @@ def _facts(ctx, case_inputs: dict) -> dict:
 
 
 def _fill(value, open_fields: list[str], label: str) -> str:
-    if value:
-        return str(value)
-    open_fields.append(label)
-    return OPEN
+    """The value, or a visible marker naming what the organisation still has to supply. Never a guess."""
+    if value and clean(value):
+        return data(value)
+    if label not in open_fields:
+        open_fields.append(label)
+    return f"[TO COMPLETE: {label}]"
 
 
 def _list(items: list[str], limit: int = 12) -> str:
-    return ", ".join(items[:limit]) + (f" (and {len(items) - limit} more)" if len(items) > limit else "") if items else "none recorded"
+    if not items:
+        return "none recorded"
+    return data(", ".join(items[:limit])) + (f" (and {len(items) - limit} more)" if len(items) > limit else "")
 
 
 def _finding_lines(facts: dict) -> list[str]:
@@ -39,7 +60,7 @@ def _finding_lines(facts: dict) -> list[str]:
 def _actions(conn, incident_id: str) -> list[str]:
     rows = conn.execute("SELECT id, template, target, status FROM actions WHERE incident_id = ? AND execution IS NOT NULL ORDER BY id",
                         (incident_id,)).fetchall()
-    return [f"- {r['id']}: {r['template'].replace('_', ' ')} on {r['target']} ({r['status']}; run in the VERITRACE sandbox, so the organisation must confirm what was applied in its real systems)" for r in rows]
+    return [f"- {r['id']}: {r['template'].replace('_', ' ')} on {data(r['target'])} ({r['status']}; run in the VERITRACE sandbox, so the organisation must confirm what was applied in its real systems)" for r in rows]
 
 
 def build(conn, incident: dict, ctx, cls: dict, inputs: dict, noticed_at: str) -> dict:
@@ -51,16 +72,17 @@ def build(conn, incident: dict, ctx, cls: dict, inputs: dict, noticed_at: str) -
         out["dpdp_board"] = _dpdp_board(conn, incident, cls, inputs, noticed_at, facts)
         out["dpdp_principals"] = _principals(incident, cls, inputs, noticed_at, facts)
     for d in out.values():
-        reason = guard.check(d["body"], facts)
+        reason = guard.check(SPAN.sub(" ", d.pop("_marked")), facts)
         d["verification"] = {"passed": reason is None, "reason": reason,
-                             "checks": "record IDs exist in the case; no certainty wording"}
+                             "checks": "record IDs exist in the case; no certainty wording (quoted data is exempt)"}
     return out
 
 
 def _wrap(kind, title, to, sections, open_fields, cls_block):
-    body = "\n\n".join(f"{h}\n{t}" for h, t in sections)
-    return {"kind": kind, "title": title, "to": to, "sections": [{"heading": h, "text": t} for h, t in sections],
-            "body": body, "open_fields": open_fields, "basis": cls_block.get("basis", [])}
+    marked = "\n\n".join(f"{h}\n{t}" for h, t in sections)
+    strip = lambda t: t.replace(S, "").replace(E, "")
+    return {"kind": kind, "title": title, "to": to, "sections": [{"heading": h, "text": strip(t)} for h, t in sections],
+            "body": strip(marked), "_marked": marked, "open_fields": open_fields, "basis": cls_block.get("basis", [])}
 
 
 def _cert_in(conn, inc, cls, inp, noticed_at, facts):
@@ -74,7 +96,7 @@ def _cert_in(conn, inc, cls, inp, noticed_at, facts):
         ("4. Systems and people affected", _fill(inc.get("affected"), of, "affected systems and users") + f"\nUsers seen in the records: {_list(facts['users'])}."),
         ("5. What the records show", "\n".join(_finding_lines(facts)) or "No medium or high findings."),
         ("6. Indicators", f"IP addresses: {_list(facts['ips'])}\nDomains: {_list(facts['domains'])}\nFile hashes (SHA256): {_list(facts['hashes'])}\nSender addresses: {_list(facts['senders'])}"),
-        ("7. Evidence held", "\n".join(f"- {e['id']}: {e['file']} (SHA256 {e['sha256']}, received {e['received']})" for e in facts["evidence"]) +
+        ("7. Evidence held", "\n".join(f"- {e['id']}: {data(e['file'])} (SHA256 {e['sha256']}, received {e['received']})" for e in facts["evidence"]) +
          "\nThe case's audit ledger is hash-chained; the evidence pack is attached."),
         ("8. Actions taken", "\n".join(_actions(conn, inc["id"])) or "No action has been run through VERITRACE."),
         ("9. Impact", _fill(None, of, "business impact (systems down, data affected)")),

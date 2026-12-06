@@ -13,6 +13,7 @@ from . import rules
 
 KINDS = ("cert_in", "dpdp_board", "dpdp_principals")
 CLOCK_FOR = {"cert_in": rules.CERT_IN_HOURS, "dpdp_board": rules.DPDP_BOARD_HOURS, "dpdp_principals": rules.DPDP_BOARD_HOURS}
+MIN_NOTICED = datetime(2000, 1, 1, tzinfo=timezone.utc)
 INPUT_KEYS = ("personal_data", "noticed_at", "org_name", "contact_name", "contact_email", "contact_phone", "extent", "impact")
 
 
@@ -49,6 +50,9 @@ def classify(conn: sqlite3.Connection, incident_id: str, inputs: dict, actor: st
         raise RegError("A filing was already recorded as submitted, so the case can no longer be re-classified.")
     prev = json.loads(old["inputs"]) if old else {}
     inputs = {k: (inputs.get(k) if k in inputs and inputs[k] is not None else prev.get(k)) for k in INPUT_KEYS}
+    for k in INPUT_KEYS:
+        if k not in ("personal_data", "noticed_at") and inputs.get(k) is not None:
+            inputs[k] = drafts_mod.clean(inputs[k]) or None     # whitespace-only counts as not given
     inputs["personal_data"] = inputs.get("personal_data") or "unknown"
     if inputs["personal_data"] not in ("yes", "no", "unknown"):
         raise RegError("personal_data must be yes, no or unknown.", 422)
@@ -59,6 +63,8 @@ def classify(conn: sqlite3.Connection, incident_id: str, inputs: dict, actor: st
         raise RegError("noticed_at must look like 2026-11-28T09:30:00Z (UTC).", 422)
     if t > datetime.now(timezone.utc):
         raise RegError("noticed_at cannot be in the future.", 422)
+    if t < MIN_NOTICED:
+        raise RegError("noticed_at is before 2000, which is almost certainly a typing mistake.", 422)
     inputs["noticed_at"] = noticed
     cls = rules.classify(ctx.incident, ctx.findings, _leading(conn, incident_id), inputs["personal_data"])
     docs = drafts_mod.build(conn, ctx.incident, ctx, cls, inputs, noticed)
@@ -80,6 +86,8 @@ def approve(conn, incident_id: str, approver: str, note: str, file_kinds: list[s
     row = _row(conn, incident_id)
     if not row:
         raise RegError("Classify the case first.")
+    if row["status"] == "approved":
+        raise RegError("This decision is already approved. To change it, classify the case again, which clears the approval.")
     if row["classified_by"] == approver:
         raise RegError("The person who classified the case cannot approve it. Ask a different approver.", 403)
     if _stale(conn, incident_id, row):

@@ -1,9 +1,9 @@
-/** Signature visuals. Flat shapes in the five palette colours; every animation plays once. */
+/** Signature visuals. Tonal shapes in the Patchwork palette; every animation plays once. */
 import { ReactNode } from "react";
 import { CountUp } from "./motion";
 import { ServiceTask } from "./api";
 
-const C = { blue: "#2A6F97", sky: "#89C2D9", mist: "#D0E2E8", clay: "#C17C5A", paper: "#FAF3E0", ink: "#14303F" };
+const C = { blue: "#8BD6B6", sky: "#5E9482", mist: "#2A2A28", clay: "#D97706", paper: "#1F201E", ink: "#E4E2DF" };
 
 /* ---------- Gauge: a half-circle dial with four bands and a needle that sweeps once ---------- */
 const polar = (cx: number, cy: number, r: number, deg: number) => {
@@ -19,7 +19,7 @@ const arc = (cx: number, cy: number, r: number, from: number, to: number) => {
 export function Gauge({ score, label, sub }: { score: number | null; label: string; sub?: ReactNode }) {
   const s = Math.max(0, Math.min(100, score ?? 0));
   const angle = (s / 100) * 180 - 90; // needle rotation from straight left (-90) to straight right (+90)
-  const bands: [number, number, string][] = [[0, 25, C.sky], [25, 50, C.blue], [50, 75, C.clay], [75, 100, C.ink]];
+  const bands: [number, number, string][] = [[0, 25, "#065F46"], [25, 50, C.blue], [50, 75, C.clay], [75, 100, "#FFB4AB"]];
   return (
     <figure className="text-center" aria-label={score === null ? "No risk score yet" : `Risk score ${s} of 100, ${label}`}>
       <svg viewBox="-8 0 216 118" className="w-full max-w-[300px] mx-auto" role="img" aria-hidden="true">

@@ -4,7 +4,8 @@ WORKDIR /app
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ .
-COPY samples /samples   # demo and evaluation evidence; the app looks for it at /samples
+# demo and evaluation evidence; the app looks for it at /samples
+COPY samples /samples
 RUN useradd --system --uid 10001 veritrace && mkdir /data && chown veritrace /data
 USER veritrace
 EXPOSE 8000

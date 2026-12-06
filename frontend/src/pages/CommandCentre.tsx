@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { CountUp } from "../motion";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import DashboardPanels from "./DashboardPanels";
+import { ScrollVelocity } from "../ui-kit/reactbits/ScrollVelocity";
 import FirmPanel from "./FirmPanel";
 import { Clock } from "./Regulatory";
 import { STATUS_KIND, STATUS_LABEL } from "./ServiceDetail";
@@ -78,7 +80,7 @@ function Floor({ stats, services, org, loading }: { stats?: { pending_approvals:
             <div key={l.id} className={`lane ${l.cls} vt-rise`} style={{ ["--d" as string]: `${i * 70}ms` }}>
               <div className="lane-head">
                 <div><div className="lane-title">{l.title}</div><div className="lane-sub">{l.sub}</div></div>
-                <div className="lane-count">{rows.length}</div>
+                <div className="lane-count"><CountUp value={rows.length} duration={700} /></div>
               </div>
               {shown.length === 0 && <div className="lane-empty">Nothing here.</div>}
               {shown.map((v) => (
@@ -119,14 +121,19 @@ export default function CommandCentre() {
         { label: "Integrity alerts", value: stats.data?.integrity_alerts ?? "–", warn: true },
         { label: "Quarantined files", value: stats.data?.quarantined_total ?? "–" },
       ]} />
+      <div className="marquee-strip mb-8" aria-label="What the firm guarantees">
+        <ScrollVelocity velocity={40} numCopies={4} className="chip-txt"
+          texts={["Evidence hashed on arrival  ·  Every claim cites a record  ·  A different person approves  ·  CERT-In 6 hours  ·  DPDP 72 hours  ·  Nothing sent to a regulator  ·  Verified before done  ·  Honest limits in every report  ·  "]} />
+      </div>
       <FirmPanel />
       {(regClocks.data?.length ?? 0) > 0 && (
         <Section title="Legal clocks running">
+          <p className="text-sm mb-2">Reports the firm still owes a regulator, soonest deadline first.</p>
           <div className="grid gap-2">
             {regClocks.data!.map((c) => (
               <div key={`${c.incident_id}-${c.kind}`}>
                 <Link to={`/incidents/${c.incident_id}/investigation`} className="mono text-xs">{c.incident_id} {c.title}</Link>
-                <Clock c={c} />
+                <Clock c={c} compact />
               </div>
             ))}
           </div>

@@ -19,6 +19,7 @@ Accepted proposals still go through the policy gate (P-001 to P-010) and need a 
 """
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
 from ..analysis.ioc import DOMAIN_RE, EMAIL_RE, IP_RE, KNOWN_TLDS
@@ -32,7 +33,22 @@ MAX_ACTIONS = 12
 ID_RE = re.compile(r"\b(?:[A-Z]{1,4}-(?:\d{2,4}|[A-E]))\b")
 RULE_ID_RE = re.compile(r"\b[A-Z]-[A-Z]{2,5}-\d{2,4}\b")
 OVERCLAIM_RE = re.compile(r"\b(?:confirmed|confirms|definitely|certainly|proven|proves|conclusively|undoubtedly)\b|\b100\s?%", re.I)
+# Look-alike letters (Cyrillic and Greek) that a hostile note could use to spell a certainty word past the filter.
+_LOOKALIKE = str.maketrans("аеорсхуіјѕһԁονιρατκμηΑΒΕΝΟΡΤΧХСОАЕРТ", "aeopcxyijshdovipatkmnABENOPTXXCOAEPT")
+
+
+def normalise(text: str) -> str:
+    """Fold full-width forms, drop zero-width and other invisible format characters, map look-alike letters."""
+    t = unicodedata.normalize("NFKC", text)
+    return "".join(ch for ch in t if unicodedata.category(ch) != "Cf").translate(_LOOKALIKE)
+
+
 NEGATED_RE = re.compile(r"\b(?:not|never|cannot|can't|isn't|is\s+not|un|without)\W*(?:be\W+|been\W+)?(?:confirmed|confirm|proven)\b", re.I)
+
+
+def overclaims(text: str) -> bool:
+    """True if the text states certainty ("confirmed", "definitely", "100%") that is not itself negated."""
+    return bool(OVERCLAIM_RE.search(NEGATED_RE.sub(" ", normalise(text))))
 
 
 @dataclass
@@ -99,7 +115,7 @@ def check_text(k: Known, text: str) -> list[str]:
             unknown.append(m.group(0))
     if unknown:
         why.append(f"it names {', '.join(sorted(set(unknown)))}, which is not in the recorded evidence")
-    if OVERCLAIM_RE.search(NEGATED_RE.sub(" ", text)):
+    if overclaims(text):
         why.append("it states something as confirmed or certain; the rules never confirm, they only rate support")
     return why
 

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, DemoCase, Triage } from "../api";
+import { TiltCard } from "../ui-kit/motion/TiltCard";
 import { Btn, Row } from "../motion";
 import { Badge, Empty, ErrorBox, Loading, Section, TableWrap, fmtTime, useLoad, Hero } from "../ui";
 import { Stamp } from "../viz";
@@ -213,25 +214,32 @@ export default function Services() {
         {cat.loading && !cat.data && <Loading />}
         {cat.error && <ErrorBox message={cat.error} />}
         <div className="grid gap-4 md:grid-cols-3">
-          {cat.data?.map((c) => (
-            <div key={c.id} className={`p-4 rounded lift vt-rise ${c.status === "available" ? "tile-blue" : "bg-mist border border-dashed border-ink"}`}>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="font-serif text-lg font-semibold">{c.name}</span>
-                <Badge kind={c.status === "available" ? "neutral" : "unverified"}>
-                  {c.status === "available" ? "Available" : "Coming soon"}
-                </Badge>
-              </div>
-              <p className="text-sm">{c.description}</p>
-              {c.accepts && <p className="text-xs mt-2">Accepts: {c.accepts}</p>}
-              {c.status === "available" && (
-                <div className="mt-3">
-                  <Btn variant="paper" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}>
-                    Request this service
-                  </Btn>
+          {cat.data?.map((c) => {
+            const body = (
+              <>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="font-display text-lg font-semibold">{c.name}</span>
+                  <Badge kind={c.status === "available" ? "observed" : "unverified"}>
+                    {c.status === "available" ? "Available" : "Coming soon"}
+                  </Badge>
                 </div>
-              )}
-            </div>
-          ))}
+                <p className="text-sm">{c.description}</p>
+                {c.accepts && <p className="text-xs mt-2 text-outline">Accepts: {c.accepts}</p>}
+                {c.status === "available" && (
+                  <div className="mt-4">
+                    <Btn variant="primary" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}>
+                      Request this service
+                    </Btn>
+                  </div>
+                )}
+              </>
+            );
+            return c.status === "available" ? (
+              <TiltCard key={c.id} className="vt-rise rounded-2xl bg-s3 border border-line p-5 hover:border-pri transition-colors">{body}</TiltCard>
+            ) : (
+              <div key={c.id} className="p-5 rounded-2xl bg-s2 border border-dashed border-line vt-rise">{body}</div>
+            );
+          })}
         </div>
         {open && (
           <div className="mt-4">

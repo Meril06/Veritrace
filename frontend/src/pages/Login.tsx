@@ -3,6 +3,12 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { LedgerArt, Mark } from "../brand";
 import { Btn } from "../motion";
+import DotGrid from "../ui-kit/reactbits/DotGrid";
+import RotatingText from "../ui-kit/reactbits/RotatingText";
+import BlurText from "../ui-kit/reactbits/BlurText";
+import { TiltCard } from "../ui-kit/motion/TiltCard";
+import Magnet from "../ui-kit/reactbits/Magnet";
+import { Icon } from "../brand";
 
 type Mode = "signin" | "signup";
 
@@ -17,7 +23,7 @@ const COMMON = ["password", "qwertyuiop", "welcome123", "changeme", "veritrace"]
 function Rule({ ok, children }: { ok: boolean; children: string }) {
   return (
     <li className="flex items-center gap-2">
-      <span aria-hidden="true" className={`inline-block w-2.5 h-2.5 border ${ok ? "bg-blue border-blue" : "border-ink"}`} />
+      <span aria-hidden="true" className={`inline-flex w-4 h-4 items-center justify-center rounded-full border ${ok ? "bg-pri border-pri text-on-pri" : "border-outline"}`}>{ok && <Icon name="check" size={12} />}</span>
       <span>{children}<span className="sr-only">{ok ? " (met)" : " (not met yet)"}</span></span>
     </li>
   );
@@ -72,31 +78,43 @@ export default function Login() {
 
   return (
     <div className="min-h-full flex flex-col md:flex-row">
-      <aside className="bg-blue text-paper md:w-[44%] md:max-w-[560px] px-6 py-6 md:px-12 md:py-12 flex flex-col">
-        <div className="flex items-center gap-3">
-          <Mark size={34} onDark />
-          <span className="font-serif text-2xl tracking-wide">VERITRACE</span>
+      <aside className="relative isolate overflow-hidden md:w-[46%] md:max-w-[600px] px-6 py-6 md:px-12 md:py-12 flex flex-col bg-s2 border-r border-line">
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <DotGrid dotSize={4} gap={24} baseColor="#2A2A28" activeColor="#8BD6B6" glow={0} proximity={150} swell={1.2} shockStrength={4} />
         </div>
-        <div className="hidden md:flex flex-1 flex-col justify-center gap-10 py-10">
-          <div className="vt-rise">
+        <div className="flex items-center gap-3">
+          <Mark size={38} />
+          <span className="font-display font-bold text-2xl tracking-tight">VERITRACE</span>
+        </div>
+        <div className="hidden md:flex flex-1 flex-col justify-center gap-9 py-10">
+          <div>
             <span className="tab-chip tab-chip-paper">Case file · secure sign-in</span>
-            <h1 className="text-[36px] leading-tight">Investigate an incident the way a <em className="hero-em">case file</em> is kept.</h1>
+            <h1 className="text-[42px] leading-[1.06] tracking-tight">
+              <BlurText text="Investigate an incident the way a case file is kept." delay={90} animateBy="words" direction="top" color="#E4E2DF" />
+            </h1>
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-lg text-on-var">
+              Every claim is
+              <RotatingText texts={["traced", "justified", "verified", "signed off"]} rotationInterval={2200} staggerDuration={0.025} staggerFrom="first"
+                mainClassName="inline-flex overflow-hidden rounded-lg bg-pri px-3 py-0.5 font-display font-bold text-on-pri" splitLevelClassName="overflow-hidden"
+                transition={{ type: "spring", damping: 28, stiffness: 400 }} />
+            </p>
           </div>
-          <ol className="grid gap-4">
+          <ol className="grid gap-3">
             {PROMISES.map(([h, t], i) => (
-              <li key={h} className="vt-rise flex items-baseline gap-4 border-t border-dashed border-sky pt-4" style={{ ["--d" as string]: `${120 + i * 90}ms` }}>
-                <span className="font-serif text-[30px] leading-none w-12 shrink-0">0{i + 1}</span>
-                <span><strong className="block font-medium">{h}</strong><span className="text-[13px]">{t}</span></span>
+              <li key={h} className="vt-rise flex items-center gap-4 rounded-2xl bg-s0/60 backdrop-blur-sm border border-line px-4 py-3" style={{ ["--d" as string]: `${700 + i * 110}ms` }}>
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pri/12 text-pri ring-1 ring-inset ring-pri/30 font-display font-bold">{i + 1}</span>
+                <span><strong className="block">{h}</strong><span className="text-[13px] text-on-var">{t}</span></span>
               </li>
             ))}
           </ol>
           <LedgerArt />
         </div>
-        <p className="hidden md:block text-xs">Research prototype. Demo data is synthetic and nothing here touches real systems.</p>
+        <p className="hidden md:block text-xs text-on-var">Research prototype. Demo data is synthetic and nothing here touches real systems.</p>
       </aside>
 
       <main className="flex-1 flex items-start md:items-center justify-center px-4 py-8 md:py-12">
-        <form onSubmit={submit} className="vt-rise login-card card relative w-full max-w-[420px] grid gap-4 p-6 pt-9 md:p-8 md:pt-10" noValidate>
+        <TiltCard className="vt-rise login-card w-full max-w-[440px] rounded-3xl bg-s2" max={2.5} lift={0}>
+        <form onSubmit={submit} className="relative w-full grid gap-4 p-6 md:p-8" noValidate>
           <span className="tab-chip tab-chip-clay login-tab">Authorised access</span>
           <div>
             <h2 className="text-[26px]">{mode === "signin" ? "Welcome back" : "Create your workspace"}</h2>
@@ -108,17 +126,17 @@ export default function Login() {
           </div>
 
           {signupOn && (
-            <div role="tablist" aria-label="Sign in or create a workspace" className="grid grid-cols-2 border border-line rounded overflow-hidden">
+            <div role="tablist" aria-label="Sign in or create a workspace" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-s0 border border-line">
               {(["signin", "signup"] as Mode[]).map((m) => (
                 <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => switchTo(m)}
-                  className={`py-2 font-medium ${mode === m ? "bg-blue text-paper" : "bg-paper text-ink hover:bg-mist"}`}>
+                  className={`py-2 rounded-lg font-semibold transition-colors ${mode === m ? "bg-pri text-on-pri" : "text-on-var hover:text-on"}`}>
                   {m === "signin" ? "Sign in" : "Create workspace"}
                 </button>
               ))}
             </div>
           )}
 
-          {err && <div className="border-l-4 border-l-clay border border-line bg-clay-tint rounded p-3 text-sm" role="alert">{err}</div>}
+          {err && <div className="border border-acc/50 bg-clay-tint text-acc-soft rounded-xl p-3 text-sm" role="alert">{err}</div>}
 
           {mode === "signup" && (
             <>
@@ -142,7 +160,7 @@ export default function Login() {
           <div>
             <div className="flex items-baseline justify-between">
               <label htmlFor="lp">Password</label>
-              <button type="button" className="text-xs underline text-blue" onClick={() => setShow((s) => !s)} aria-pressed={show}>
+              <button type="button" className="text-xs font-semibold text-pri hover:text-ok" onClick={() => setShow((s) => !s)} aria-pressed={show}>
                 {show ? "Hide" : "Show"}
               </button>
             </div>
@@ -172,10 +190,10 @@ export default function Login() {
             </div>
           )}
 
-          <Btn type="submit" variant="primary"
+          <Magnet padding={60} magnetStrength={6} wrapperClassName="block w-full" innerClassName="block w-full"><Btn type="submit" variant="primary" className="w-full"
             disabled={busy || (mode === "signin" ? !u || !p || (needCode && code.trim().length < 6) : !signupReady)}>
             {busy ? "Please wait" : mode === "signin" ? "Sign in" : "Create workspace and sign in"}
-          </Btn>
+          </Btn></Magnet>
 
           {mode === "signin" && !signupOn && (
             <p className="text-xs">Accounts are created by an administrator. First start: the <b>admin</b> password is in <span className="mono">backend/data/initial-admin-password.txt</span>.</p>
@@ -184,6 +202,7 @@ export default function Login() {
             <p className="text-xs">First start of the server? The <b>admin</b> password is in <span className="mono">backend/data/initial-admin-password.txt</span>.</p>
           )}
         </form>
+        </TiltCard>
       </main>
     </div>
   );

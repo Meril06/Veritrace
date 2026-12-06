@@ -20,10 +20,10 @@ const GX = 290;
 const GY = 56;
 
 const STATE_BORDER: Record<GraphNode["state"], string> = {
-  observed: "#2A6F97",
-  inferred: "#2A6F97",
-  disputed: "#C17C5A",
-  unverified: "#14303F",
+  observed: "#8BD6B6",
+  inferred: "#8BD6B6",
+  disputed: "#D97706",
+  unverified: "#E4E2DF",
 };
 
 /** Every node upstream of `id` (what it was derived from, and what is missing or disputed). */
@@ -81,7 +81,7 @@ function GraphInner({ nodes, edges }: { nodes: GraphNode[]; edges: GraphEdge[] }
       draggable: false,
       selectable: false,
       connectable: false,
-      style: { width: W, border: "none", background: "transparent", fontSize: 12, fontWeight: 600, color: "#14303F", textAlign: "left" as const, padding: 0 },
+      style: { width: W, border: "none", background: "transparent", fontSize: 12, fontWeight: 600, color: "#E4E2DF", textAlign: "left" as const, padding: 0 },
     }));
     const items: Node[] = nodes.map((n) => {
       const c = COL[n.type];
@@ -97,9 +97,9 @@ function GraphInner({ nodes, edges }: { nodes: GraphNode[]; edges: GraphEdge[] }
         draggable: false,
         style: {
           width: W,
-          background: n.id === selected ? "#D0E2E8" : "#FAF3E0",
-          color: "#14303F",
-          border: "1px solid #B7CDD6",
+          background: n.id === selected ? "#2A2A28" : "#1F201E",
+          color: "#E4E2DF",
+          border: "1px solid #3F4944",
           borderLeft: `4px solid ${STATE_BORDER[n.state]}`,
           borderRadius: 4,
           fontSize: 11,
@@ -125,9 +125,9 @@ function GraphInner({ nodes, edges }: { nodes: GraphNode[]; edges: GraphEdge[] }
           source: e.source,
           target: e.target,
           type: "default",
-          animated: false,
+          animated: bad || (!!trace && on),
           style: {
-            stroke: bad ? "#C17C5A" : e.type === "weakens" ? "#14303F" : "#2A6F97",
+            stroke: bad ? "#D97706" : e.type === "weakens" ? "#E4E2DF" : "#8BD6B6",
             strokeWidth: 1.5,
             strokeDasharray: dashed ? "5 4" : undefined,
             opacity: on ? 1 : 0.15,
@@ -157,7 +157,7 @@ function GraphInner({ nodes, edges }: { nodes: GraphNode[]; edges: GraphEdge[] }
             onNodeClick={(_, n) => !n.id.startsWith("col-") && setSelected(n.id === selected ? null : n.id)}
             onPaneClick={() => setSelected(null)}
           >
-            <Background color="#D0E2E8" gap={24} />
+            <Background color="#2A2A28" gap={24} />
           </ReactFlow>
         </ReactFlowProvider>
       </div>

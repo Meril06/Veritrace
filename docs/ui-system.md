@@ -192,3 +192,56 @@ All flat, five colours, each animation plays once, each has a text alternative.
 | Stamp | Hypotheses, risk severity and confidence | A short verdict set like a rubber stamp (rotated 3 degrees, drops in once) |
 | Task track | Service header | One square per task, coloured by state |
 | Dot-grid paper | Page background | A faint mist dot grid, an SVG image, not a gradient |
+
+## 3c. Regulatory screen (v4)
+
+Same rules as above: flat, no gradients, motion plays once.
+
+- A real sequence, so it is numbered: the rail shows Classify and draft, Approve, File and record.
+- Each legal clock is a flat bar of the period used (blue on track, clay when at risk or past due, ink once filed) with the time left in text. The bar has a progressbar role and the state is always written out, never colour alone.
+- The drafts read as a document, one section per heading. Anything the records cannot supply is marked "TO COMPLETE" in a dashed clay box.
+- Buttons that cannot be used say why next to the button.
+- The scroll-position tab has its own margin (`md:pr-12` on the main column) so it never covers page content.
+
+## 3d. Patchwork dark (v7) — current look
+
+> This section supersedes the older rules above where they differ. The ban on gradients and glows stays. The ban on looping and decorative motion (section 3) and the radius limit of 4 px are lifted for the dark look: the brief now asks for animated components on every page.
+
+The UI follows the Stitch export "Patchwork Labs": tonal green-black surfaces, mint primary, amber for "needs a person", Bricolage Grotesque (display), Work Sans (body), Fira Code (data), Material Symbols icons. This replaces the earlier flat paper-and-clay case-file look. The old Tailwind names (`paper`, `ink`, `blue`, `sky`, `mist`, `clay`, `line`) still exist and now point at the new palette, so older pages keep working.
+
+| Token | Value | Job |
+| --- | --- | --- |
+| `s1` / `s2` / `s3` / `s4` | `#131412` / `#1B1C1A` / `#1F201E` / `#2A2A28` | page, side bar, cards, raised parts |
+| `pri` | `#8BD6B6` | actions, active state, verified |
+| `acc` | `#D97706` | attention only (a person must decide) |
+| `on` / `on-var` | `#E4E2DF` / `#BEC9C2` | text / quieter text |
+
+**Flat by rule.** There are no gradients anywhere in the UI: every surface, bar, tile, heading and button is a single solid colour, and no element casts a coloured glow. Depth comes from the tonal surfaces and from motion. Check with `grep -rn gradient src` (the only hit allowed is a comment).
+
+Components used from the three reference sites (sources in `src/ui-kit/`):
+
+- **React Bits** (reactbits.dev): `BlurText` (page and case titles), `DecryptedText` (incident id tag), `RotatingText` (sign-in line), `Magnet` (primary buttons and the page action), `ClickSpark` (mint sparks on every click, mounted once in `App.tsx`), `DotGrid` (hero, sign-in and customer-page backgrounds), `ScrollVelocity` (guarantee strip), `CountUp`. The gradient-based ones (Aurora, ShinyText, SpotlightCard, StarBorder) were removed.
+- **Untitled UI** (untitledui.com/react): `Button`, `Badge`, `Tabs` (sliding pill), `Toggle`, `Tooltip`, `ProgressBar` (solid fill), `Input`, `FeaturedIcon`, `Avatar`, `EmptyState`, ported to Tailwind v3 on `react-aria-components`.
+- **Uiverse** style controls in `index.css`: `.uv-toggle`, `.uv-dots` (loading dots), `.uv-spin`, `.uv-glow` (pulsing ring).
+- **Own components** (`src/ui-kit/motion/`): `TiltCard`, a flat card that tilts toward the pointer and lifts on hover; used for stat tiles, the service catalogue and the sign-in card.
+
+Animation inventory, so a new page can reuse it:
+
+| Where | What moves |
+| --- | --- |
+| Side bar | active marker slides between items (shared `layoutId`), groups slide in one after another, icons tilt on hover, the waiting-count badge pulses |
+| Page and case titles | words blur in one by one (`BlurText`) |
+| Stat tiles, strip, lane totals | numbers count up when they scroll into view (`CountUp`); tiles tilt |
+| Tables | rows rise in one after another; the row under the pointer gets a mint edge |
+| Section headings | the rule beside the heading draws itself on reveal |
+| Cards side by side | alternate cards slide in from the left and right |
+| Lifecycle rail, meters, charts | nodes pop in in order, bars and gauges grow from their base |
+| Evidence graph | links that are traced or disputed animate with marching dashes |
+| Buttons | primary actions follow the pointer (`Magnet`); every button presses down on click; clicks throw mint sparks |
+| Errors | the alert shakes once |
+| Loading | three bouncing dots instead of the word "Loading" |
+| Hero and sign-in art | the evidence-chain drawings float slowly |
+
+Scroll flow (`src/flow.tsx`, mounted once in `App.tsx`): every page block (cards, tiles, bands, lanes, section headings) reveals as it scrolls into view, with siblings arriving 70 ms apart; blocks that render after data loads are picked up by a MutationObserver, and blocks the reader already scrolled past appear at once. A progress bar runs along the top, a round button returns to the top, and the top bar turns to glass once scrolled. Add `no-reveal` to opt out.
+
+Everything that moves is switched off for users who prefer reduced motion (`prefers-reduced-motion`): CSS animations and transitions are disabled, reveals show at once, `CountUp` shows the final number, and `TiltCard` renders a plain card.

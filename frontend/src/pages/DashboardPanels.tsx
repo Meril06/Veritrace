@@ -7,7 +7,7 @@ import { Badge, BadgeKind, Empty, ErrorBox, Loading, Section, TableWrap, fmtTime
 const SEV: Record<string, BadgeKind> = { Low: "neutral", Medium: "inferred", High: "attention", Critical: "failed" };
 const STATE: Record<string, BadgeKind> = { Available: "verified", Active: "verified", "Not connected": "neutral", "Not used": "neutral", "Not installed": "attention", Unavailable: "failed" };
 
-const SEV_HEX: Record<string, string> = { Low: "bg-sky", Medium: "bg-blue", High: "bg-clay", Critical: "bg-ink", "Not assessed": "bg-mist" };
+const SEV_HEX: Record<string, string> = { Low: "bg-sky", Medium: "bg-blue", High: "bg-clay", Critical: "bg-err", "Not assessed": "bg-mist" };
 
 /** One bar split by share, with a legend that carries the counts (colour is never the only cue). */
 function Meter({ data, fills }: { data: Record<string, number>; fills: Record<string, string> }) {
@@ -38,17 +38,17 @@ function Trend({ points }: { points: { ts: string; score: number; incident_id: s
          aria-label={`Risk score of each assessment over time, from ${points[0].score} to ${points[points.length - 1].score}`}>
       {[0, 50, 100].map((g) => (
         <g key={g}>
-          <line x1={P} x2={W - P} y1={y(g)} y2={y(g)} stroke="#B7CDD6" strokeWidth={1} />
-          <text x={2} y={y(g) + 4} fontSize={10} fill="#14303F">{g}</text>
+          <line x1={P} x2={W - P} y1={y(g)} y2={y(g)} stroke="#3F4944" strokeWidth={1} />
+          <text x={2} y={y(g) + 4} fontSize={10} fill="#E4E2DF">{g}</text>
         </g>
       ))}
       {points.length > 1 && (
-        <polygon className="vt-fade" fill="#D0E2E8" style={{ ["--d" as string]: "500ms" }}
+        <polygon className="vt-fade" fill="#2A2A28" style={{ ["--d" as string]: "500ms" }}
           points={`${x(0)},${y(0)} ${points.map((p, i) => `${x(i)},${y(p.score)}`).join(" ")} ${x(points.length - 1)},${y(0)}`} />
       )}
-      <polyline className="vt-draw" pathLength={1} fill="none" stroke="#2A6F97" strokeWidth={2} points={points.map((p, i) => `${x(i)},${y(p.score)}`).join(" ")} />
+      <polyline className="vt-draw" pathLength={1} fill="none" stroke="#8BD6B6" strokeWidth={2} points={points.map((p, i) => `${x(i)},${y(p.score)}`).join(" ")} />
       {points.map((p, i) => (
-        <circle key={i} className="vt-fade" style={{ ["--d" as string]: `${400 + i * 40}ms` }} cx={x(i)} cy={y(p.score)} r={p.score >= 75 ? 5 : 3.5} fill={p.score >= 75 ? "#C17C5A" : "#2A6F97"} stroke="#FAF3E0" strokeWidth={1.5}>
+        <circle key={i} className="vt-fade" style={{ ["--d" as string]: `${400 + i * 40}ms` }} cx={x(i)} cy={y(p.score)} r={p.score >= 75 ? 5 : 3.5} fill={p.score >= 75 ? "#D97706" : "#8BD6B6"} stroke="#1F201E" strokeWidth={1.5}>
           <title>{`${p.incident_id}: ${p.score} at ${fmtTime(p.ts)}`}</title>
         </circle>
       ))}
@@ -114,7 +114,7 @@ export default function DashboardPanels() {
                     <td><Badge kind="neutral">{statusLabel(r.status)}</Badge></td>
                     <td className="min-w-[150px]">{r.score === null ? "Not assessed" : (
                       <div className="flex items-center gap-2">
-                        <div className="h-2.5 flex-1 bg-mist border border-line overflow-hidden"><div className={`vt-grow h-full ${r.score >= 75 ? "bg-ink" : r.score >= 50 ? "bg-clay" : r.score >= 25 ? "bg-blue" : "bg-sky"}`} style={{ width: `${r.score}%` }} /></div>
+                        <div className="h-2.5 flex-1 bg-mist border border-line overflow-hidden"><div className={`vt-grow h-full ${r.score >= 75 ? "bg-err" : r.score >= 50 ? "bg-clay" : r.score >= 25 ? "bg-blue" : "bg-sky"}`} style={{ width: `${r.score}%` }} /></div>
                         <b className="w-7 text-right">{r.score}</b><Badge kind={SEV[r.severity ?? ""] ?? "neutral"}>{r.severity}</Badge>
                       </div>)}</td>
                     <td>{r.confidence ?? "n/a"}</td><td>{r.assignee ?? "nobody"}</td><td className="mono text-xs">{fmtTime(r.updated_at)}</td>

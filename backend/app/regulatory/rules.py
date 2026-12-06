@@ -35,7 +35,9 @@ def parse(ts: str) -> datetime:
 
 
 def fmt(d: datetime) -> str:
-    return d.astimezone(timezone.utc).strftime(FMT)
+    """strftime does not zero-pad years below 1000 on Linux, which would give a string parse() cannot read."""
+    d = d.astimezone(timezone.utc)
+    return f"{d.year:04d}-{d.month:02d}-{d.day:02d}T{d.hour:02d}:{d.minute:02d}:{d.second:02d}Z"
 
 
 def _best(findings: list[dict], rules: tuple[str, ...], floor: str = "medium") -> list[dict]:
