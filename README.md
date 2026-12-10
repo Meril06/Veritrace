@@ -1,37 +1,9 @@
 # VERITRACE
 
-> New here? Read **RUNBOOK.md** first: every step to run, demo, deploy and grow VERITRACE, written in plain words.
-
 An AI-run managed security firm for small organisations that cannot afford a security team.
 A customer hands over a case (a suspicious email, a sign-in log). An AI case agent investigates it with tools, proposes
 fixes and writes the client report. A deterministic verifier checks every claim and every proposed action against the
 recorded evidence, and a named person approves every medium or high-risk change. In the optional tiered mode a named policy may approve narrow, low-risk, reversible ones. Every conclusion traced. Every action justified. Every outcome verified.
-
-A local-first, free-tier research prototype. All demo data is synthetic. Nothing here executes uploaded files or touches real systems.
-
-## Build status
-
-Follows the revised blueprint (service-delivery workflow). Items are marked Done only when they work and are tested.
-
-| Area | Scope | Status |
-|---|---|---|
-| Evidence integrity | Incidents, intake, hashing, read-only storage, quarantine, duplicates, hash-chained audit, tamper detection | Done |
-| Deterministic analysis | Email, URL, log, IOC, file analyzers; correlation; findings; sample cases | Done |
-| Evidence intelligence | Dependency graph, hypotheses, evidence debt, contradictions, attack story | Done |
-| Independent QA | Reviewer, claim check, 11-check quality gate with revision loop | Done |
-| Safe response | Action templates, policy gate, approval, sandbox executor, verification, proof of response, replay | Done |
-| Service Manager and contract | 15-task state machine, bounded retries, fallback, evidence requests, approval pause | Done |
-| Completion and delivery | Completion engine, HTML/PDF/JSON report, service history | Done |
-| Evaluation | Six-case benchmark with measured results, sample cases, demo script, pitch notes | Done |
-| Risk assessment and indicator intake | Score 0-100, severity, confidence, brand check, submit a URL or domain | Done |
-| Case agent | Tool-using investigator (language model when configured, rule planner otherwise) with a deterministic verifier, rejected-step trace, hashed trace in the audit chain, and a report section | Done |
-| Agent view | Eight named stages (Intake to Supervisor) with status, task output, logs, unavailable sources and supervisor validations, read from stored records | Done |
-| Simulation Lab | Six labelled synthetic scenarios (easy to hard), guided or autopilot runs through the real service | Done |
-| Incident workspace and dashboard | Lifecycle (New to Closed) with enforced rules, assignment, notes, timeline, related incidents, risk trend, action centre, system status | Done |
-| Regulatory filing (India) | Classifies a case against CERT-In (6 hours) and DPDP (72 hours) duties, drafts the filings and the notice to affected people from verified records only, runs the legal clocks, needs a different named approver, records the regulator's reference, exports a hashed evidence pack | Done (drafts only; nothing is sent to a regulator; not legal advice) |
-| Security hardening | Sign-in, two-step sign-in (TOTP), roles, CSRF, shared rate limits, idle and absolute session timeouts, size limits, security headers, HSTS, organisation isolation and creation, SSRF test, scans, backups, HTTPS deploy files | Done (not externally audited) |
-
-The Counterfactual Lab from the first plan was dropped: the revised blueprint removes it.
 
 ## Run it
 
